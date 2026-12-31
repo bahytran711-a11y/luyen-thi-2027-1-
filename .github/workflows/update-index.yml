@@ -1,0 +1,82 @@
+name: Auto Update index.html
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "**.html"
+      - "!index.html"
+
+permissions:
+  contents: write
+
+jobs:
+  update-index:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inject HTML exam list directly into index.html
+        run: |
+          node -e '
+            const fs = require("fs");
+            const files = fs.readdirSync(".")
+              .filter(f => f.endsWith(".html") && f.toLowerCase() !== "index.html")
+              .sort((a, b) => a.localeCompare(b, "vi"));
+
+            const subjectMap = {
+              toan: "Toán",
+              ly: "Vật lý",
+              vatly: "Vật lý",
+              anh: "Tiếng Anh",
+              tienganh: "Tiếng Anh",
+              vact: "Tổng hợp V-ACT"
+            };
+
+            const exams = files.map((file, idx) => {
+              const base = file.replace(/\.html$/i, "");
+              const parts = base.split(/[-_]+/).filter(Boolean);
+              const rawSubject = (parts[0] || "Khác").toLowerCase();
+              const subject = subjectMap[rawSubject] || "Khác";
+              const title = base
+                .replace(/[-_]+/g, " ")
+                .replace(/\b\w/g, c => c.toUpperCase());
+
+              return {
+                id: `EX_${String(idx + 1).padStart(3, "0")}`,
+                title,
+                subject,
+                url: file,
+                status: "Chưa làm"
+              };
+            });
+
+            const startMarker = "// AUTO_EXAMS_START";
+            const endMarker = "// AUTO_EXAMS_END";
+            let html = fs.readFileSync("index.html", "utf8");
+
+            const startIdx = html.indexOf(startMarker);
+            const endIdx = html.indexOf(endMarker);
+            if (startIdx === -1 || endIdx === -1 || endIdx <= startIdx) {
+              throw new Error("Missing AUTO_EXAMS_START or AUTO_EXAMS_END markers in index.html");
+            }
+
+            const injectedBlock = `${startMarker}\nconst EXAMS = ${JSON.stringify(exams, null, 2)};\n${endMarker}`;
+            const updatedHtml =
+              html.slice(0, startIdx) +
+              injectedBlock +
+              html.slice(endIdx + endMarker.length);
+
+            fs.writeFileSync("index.html", updatedHtml, "utf8");
+          '
+
+      - name: Commit and push updated index.html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: auto-update exam list in index.html"
+            git push
+          fi
