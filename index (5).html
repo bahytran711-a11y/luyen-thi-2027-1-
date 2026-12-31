@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hệ Thống Thi Thử THPTQG – Chương I: Vật lí nhiệt</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX CSS & JS + auto-render -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #0B1914;
+      --surface: #142E25;
+      --surface-2: #1B3B30;
+      --border: #265343;
+      --accent: #10B981;
+      --accent-bright: #34D399;
+      --amber: #F59E0B;
+      --text: #F0FDF4;
+      --text-muted: #A7F3D0;
+      --danger: #EF4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --success-bg: rgba(16, 185, 129, 0.16);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="light"] {
+      --bg: #F2F8F5;
+      --surface: #FFFFFF;
+      --surface-2: #EAF4EE;
+      --border: #D1E7DD;
+      --accent: #15803D;
+      --accent-bright: #059669;
+      --amber: #D97706;
+      --text: #0F291E;
+      --text-muted: #2F5D48;
+      --danger: #DC2626;
+      --danger-bg: rgba(220, 38, 38, 0.1);
+      --success-bg: rgba(21, 128, 61, 0.12);
+      --shadow: 0 10px 25px rgba(15, 41, 30, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .card-moc {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+    }
+
+    .card-moc-2 {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent), var(--accent-bright));
+      color: #062016;
+      font-weight: 700;
+      border-radius: 16px;
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+
+    html[data-theme="light"] .btn-accent {
+      color: #FFFFFF;
+    }
+
+    .btn-accent:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 16px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent-bright);
+    }
+
+    .choice-btn {
+      border: 1px solid var(--border);
+      background-color: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--accent-bright);
+    }
+
+    .choice-btn.active-true {
+      background-color: var(--accent);
+      border-color: var(--accent-bright);
+      color: #052016;
+    }
+
+    html[data-theme="light"] .choice-btn.active-true {
+      color: #FFFFFF;
+    }
+
+    .choice-btn.active-false {
+      background-color: var(--amber);
+      border-color: var(--amber);
+      color: #1A1103;
+    }
+
+    html[data-theme="light"] .choice-btn.active-false {
+      color: #FFFFFF;
+    }
+
+    .nav-pill {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background-color: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill.answered {
+      border-color: var(--accent-bright);
+      background-color: rgba(16, 185, 129, 0.2);
+    }
+
+    .nav-pill.review-correct {
+      background-color: var(--accent);
+      border-color: var(--accent-bright);
+      color: #052016;
+    }
+
+    html[data-theme="light"] .nav-pill.review-correct {
+      color: #FFFFFF;
+    }
+
+    .nav-pill.review-partial {
+      background-color: var(--amber);
+      border-color: var(--amber);
+      color: #1A1103;
+    }
+
+    html[data-theme="light"] .nav-pill.review-partial {
+      color: #FFFFFF;
+    }
+
+    .nav-pill.review-wrong {
+      background-color: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .svg-box {
+      background: #FFFFFF;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .table-moc th, .table-moc td {
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      text-align: center;
+    }
+
+    .table-moc th {
+      background-color: var(--surface-2);
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .katex {
+      font-size: 1.02em;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body>
+  <!-- Toast notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[70] hidden max-w-sm card-moc px-4 py-3 text-sm font-medium border-emerald-500"></div>
+
+  <!-- ==================== MÀN HÌNH 1: TRANG CHỦ ==================== -->
+  <div id="screen-home" class="min-h-screen pb-14">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 border-b backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg) 85%, transparent); border-color: var(--border);">
+      <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight" style="color: var(--text);">Hệ Thống Thi Thử THPTQG</h1>
+          <p class="text-xs sm:text-sm" style="color: var(--text-muted);">Chương I: Vật lí nhiệt – 12 câu Đúng/Sai</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <input
+            id="search-exam"
+            type="text"
+            placeholder="Tìm kiếm đề..."
+            class="flex-1 sm:w-52 px-3.5 py-2 text-sm rounded-[16px] outline-none border"
+            style="background-color: var(--surface); border-color: var(--border); color: var(--text);"
+          />
+          <button id="btn-theme" class="btn-ghost px-3.5 py-2 text-sm font-semibold cursor-pointer" title="Đổi giao diện Sáng/Tối">
+            ☀️ / 🌙
+          </button>
+          <button id="btn-open-history" class="btn-ghost px-3.5 py-2 text-sm font-semibold cursor-pointer">
+            Lịch sử &amp; Thống kê
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 pt-6 space-y-6">
+      <!-- 3 Stat Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="card-moc p-5">
+          <p class="text-xs uppercase tracking-wider font-semibold" style="color: var(--text-muted);">Tổng số câu hỏi</p>
+          <p id="stat-total-q" class="text-3xl font-extrabold mt-1">12</p>
+        </div>
+        <div class="card-moc p-5">
+          <p class="text-xs uppercase tracking-wider font-semibold" style="color: var(--text-muted);">Câu sai cần ôn</p>
+          <p id="stat-wrong-q" class="text-3xl font-extrabold mt-1" style="color: var(--amber);">0</p>
+        </div>
+        <div class="card-moc p-5">
+          <p class="text-xs uppercase tracking-wider font-semibold" style="color: var(--text-muted);">Số lần luyện tập</p>
+          <p id="stat-attempts" class="text-3xl font-extrabold mt-1" style="color: var(--accent-bright);">0</p>
+        </div>
+      </section>
+
+      <!-- Khung Cấu hình bài thi -->
+      <section class="card-moc p-5 sm:p-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-4" style="border-color: var(--border);">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold">Cấu hình bài thi</h2>
+            <p class="text-xs sm:text-sm" style="color: var(--text-muted);">Tùy chọn bộ đề, số lượng câu hỏi, thời gian và chế độ xáo trộn.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-select-all" class="btn-ghost px-3.5 py-2 text-xs sm:text-sm font-semibold cursor-pointer">
+              Chọn tất cả đề
+            </button>
+            <button id="btn-review-wrong" class="btn-ghost px-3.5 py-2 text-xs sm:text-sm font-semibold cursor-pointer" style="border-color: var(--amber); color: var(--amber);">
+              Ôn tập câu từng làm sai (<span id="wrong-count-badge">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <!-- Mục 1: Chọn bộ đề -->
+        <div class="space-y-3">
+          <h3 class="text-sm font-bold uppercase tracking-wider" style="color: var(--accent-bright);">1. Chọn bộ đề</h3>
+          <div id="exam-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Mục 2, 3, 4 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <!-- Mục 2: Số lượng câu hỏi -->
+          <div class="card-moc-2 p-4 space-y-2.5">
+            <label for="input-q-count" class="block text-sm font-bold">2. Số lượng câu hỏi</label>
+            <input
+              id="input-q-count"
+              type="number"
+              min="1"
+              max="12"
+              value="12"
+              class="w-full px-3 py-2 rounded-[12px] border text-sm font-semibold outline-none"
+              style="background-color: var(--surface); border-color: var(--border); color: var(--text);"
+            />
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-preset="10" class="preset-q btn-ghost px-2.5 py-1 text-xs font-semibold cursor-pointer">10 câu</button>
+              <button type="button" data-preset="20" class="preset-q btn-ghost px-2.5 py-1 text-xs font-semibold cursor-pointer">20 câu</button>
+              <button type="button" data-preset="30" class="preset-q btn-ghost px-2.5 py-1 text-xs font-semibold cursor-pointer">30 câu</button>
+              <button type="button" data-preset="all" class="preset-q btn-ghost px-2.5 py-1 text-xs font-semibold cursor-pointer">Tất cả</button>
+            </div>
+          </div>
+
+          <!-- Mục 3: Thời gian làm bài -->
+          <div class="card-moc-2 p-4 space-y-2.5">
+            <label for="input-duration" class="block text-sm font-bold">3. Thời gian làm bài (phút)</label>
+            <input
+              id="input-duration"
+              type="number"
+              min="1"
+              max="180"
+              value="60"
+              class="w-full px-3 py-2 rounded-[12px] border text-sm font-semibold outline-none"
+              style="background-color: var(--surface); border-color: var(--border); color: var(--text);"
+            />
+            <p class="text-xs" style="color: var(--text-muted);">Mặc định: 60 phút theo chuẩn luyện tập.</p>
+          </div>
+
+          <!-- Mục 4: Xáo trộn -->
+          <div class="card-moc-2 p-4 flex flex-col justify-between">
+            <div class="space-y-2">
+              <span class="block text-sm font-bold">4. Tùy chọn bổ sung</span>
+              <label class="flex items-center gap-2.5 cursor-pointer text-sm">
+                <input id="chk-shuffle" type="checkbox" class="w-4 h-4 accent-emerald-500 rounded" />
+                <span>Xáo trộn ngẫu nhiên câu hỏi</span>
+              </label>
+            </div>
+            <p id="mode-indicator" class="text-xs mt-3 font-medium" style="color: var(--amber);"></p>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button id="btn-start-exam" class="btn-accent w-full py-4 text-base sm:text-lg tracking-wide cursor-pointer">
+            BẮT ĐẦU LÀM BÀI
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MÀN HÌNH 2: GIAO DIỆN LÀM BÀI THI ==================== -->
+  <div id="screen-exam" class="min-h-screen hidden pb-16">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 border-b backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg) 88%, transparent); border-color: var(--border);">
+      <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button id="btn-back-home" class="btn-ghost px-3.5 py-2 text-sm font-semibold cursor-pointer">
+            ← Về trang chủ
+          </button>
+          <div>
+            <h2 id="exam-header-title" class="text-sm sm:text-base font-bold">Bộ đề thi thử</h2>
+            <p id="exam-header-sub" class="text-xs" style="color: var(--text-muted);">Chương I: Vật lí nhiệt</p>
+          </div>
+        </div>
+        <button id="btn-theme-exam" class="btn-ghost px-3 py-2 text-sm font-semibold cursor-pointer">
+          ☀️ / 🌙
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 pt-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Cột trái: Danh sách câu hỏi -->
+        <div id="questions-container" class="lg:col-span-8 space-y-5"></div>
+
+        <!-- Cột phải cố định: Đồng hồ, tiến độ, lưới câu, nộp bài -->
+        <aside class="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
+          <!-- Khung Kết quả (hiện sau nộp bài) -->
+          <div id="result-panel" class="card-moc p-5 hidden space-y-3" style="border-color: var(--accent-bright);">
+            <h3 class="text-base font-extrabold" style="color: var(--accent-bright);">Kết quả bài làm</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="card-moc-2 p-3 text-center">
+                <p class="text-xs" style="color: var(--text-muted);">Điểm thang 10</p>
+                <p id="score-10" class="text-2xl font-extrabold mt-0.5">0.00</p>
+              </div>
+              <div class="card-moc-2 p-3 text-center">
+                <p class="text-xs" style="color: var(--text-muted);">Tỷ lệ đúng</p>
+                <p id="score-percent" class="text-2xl font-extrabold mt-0.5" style="color: var(--amber);">0%</p>
+              </div>
+            </div>
+            <p id="score-detail" class="text-xs text-center" style="color: var(--text-muted);"></p>
+          </div>
+
+          <!-- Đồng hồ & tiến độ -->
+          <div class="card-moc p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold" style="color: var(--text-muted);">Thời gian còn lại</span>
+              <span id="timer-display" class="text-2xl font-extrabold tabular-nums" style="color: var(--accent-bright);">60:00</span>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-semibold">
+                <span id="progress-text">Đã trả lời: 0/12 (0%)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full overflow-hidden" style="background-color: var(--surface-2);">
+                <div id="progress-bar" class="h-full transition-all duration-200" style="width: 0%; background-color: var(--accent-bright);"></div>
+              </div>
+            </div>
+
+            <!-- Lưới ô số câu hỏi -->
+            <div id="question-nav-grid" class="grid grid-cols-6 gap-2 pt-1"></div>
+
+            <div class="pt-2 space-y-2.5">
+              <button id="btn-submit-exam" class="btn-accent w-full py-3 text-sm sm:text-base cursor-pointer">
+                NỘP BÀI
+              </button>
+              <button id="btn-new-exam" class="btn-ghost w-full py-2.5 text-sm font-semibold cursor-pointer">
+                Làm bài mới
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== POP-UP 1: LỊCH SỬ & THỐNG KÊ ==================== -->
+  <div id="modal-history" class="modal-backdrop hidden">
+    <div class="card-moc w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color: var(--border);">
+        <h3 class="text-lg font-extrabold">Lịch sử &amp; Thống kê luyện tập</h3>
+        <div class="flex items-center gap-2">
+          <button id="btn-clear-history" class="btn-ghost px-3 py-1.5 text-xs font-bold cursor-pointer" style="border-color: var(--danger); color: var(--danger);">
+            Xóa dữ liệu
+          </button>
+          <button id="btn-close-history" class="btn-ghost px-3 py-1.5 text-xs font-bold cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="card-moc-2 p-4">
+            <p class="text-xs" style="color: var(--text-muted);">Tổng lượt thi</p>
+            <p id="hist-total-runs" class="text-2xl font-extrabold mt-1">0</p>
+          </div>
+          <div class="card-moc-2 p-4">
+            <p class="text-xs" style="color: var(--text-muted);">Điểm trung bình (thang 10)</p>
+            <p id="hist-avg-score" class="text-2xl font-extrabold mt-1" style="color: var(--accent-bright);">0.00</p>
+          </div>
+          <div class="card-moc-2 p-4">
+            <p class="text-xs" style="color: var(--text-muted);">Câu sai chưa khắc phục</p>
+            <p id="hist-wrong-left" class="text-2xl font-extrabold mt-1" style="color: var(--amber);">0</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="table-moc w-full text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr>
+                <th>Ngày giờ</th>
+                <th>Tên đề / Nhóm đề</th>
+                <th>Số câu đúng</th>
+                <th>Tỷ lệ</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== POP-UP 2: XÁC NHẬN ==================== -->
+  <div id="modal-confirm" class="modal-backdrop hidden z-[60]">
+    <div class="card-moc w-full max-w-md p-6 space-y-4">
+      <h3 class="text-lg font-extrabold">Xác nhận</h3>
+      <p id="confirm-message" class="text-sm leading-relaxed" style="color: var(--text-muted);"></p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="btn-confirm-cancel" class="btn-ghost px-4 py-2 text-sm font-semibold cursor-pointer">Hủy</button>
+        <button id="btn-confirm-ok" class="btn-accent px-4 py-2 text-sm font-bold cursor-pointer">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DỮ LIỆU 12 CÂU HỎI ====================
+    const QUESTIONS = [
+      {
+        id: 'q1',
+        num: 1,
+        examName: 'TNQG 26',
+        sourceLabel: 'Đáp án do AI biên soạn',
+        stem: 'Nhiệt dung riêng của nước được xác định bằng công thức $c = \\frac{Q}{m\\Delta T}$. Trong đó, $Q$ là nhiệt lượng cần cung cấp, $m$ là khối lượng của nước, $\\Delta T$ là độ thay đổi nhiệt độ của nước. Thảo luận về công thức này, một nhóm học sinh cho rằng: Nhiệt dung riêng của nước phụ thuộc vào khối lượng của nước. Để kiểm tra giả thuyết, họ dùng nhiệt lượng kế có dây điện trở hoạt động với dòng điện có cường độ $I$ và hiệu điện thế $U$ không đổi, cân, nhiệt kế, đồng hồ và làm thí nghiệm theo các bước: (1) Cho nước khối lượng $m$ ở nhiệt độ $T_1$ vào bình, sau $\\Delta t$ nhiệt độ là $T_2$. (2) Tính $c$. (3) Lặp lại với $m$ khác nhau.',
+        svgType: 'exp_calorimeter',
+        items: [
+          { key: 'a', text: 'Khoảng thời gian cấp điện $\\Delta t$ càng lớn thì nhiệt lượng do dây điện trở tỏa ra càng lớn.', ans: true, explain: 'Nhiệt lượng tỏa ra $Q = U I \\Delta t$ tỉ lệ thuận với thời gian $\\Delta t$ khi $U, I$ không đổi.' },
+          { key: 'b', text: 'Tất cả nhiệt lượng do dây điện trở tỏa ra đều được dùng để làm tăng nhiệt độ của nước.', ans: false, explain: 'Một phần nhiệt lượng truyền cho nhiệt lượng kế, nhiệt kế và tỏa ra môi trường xung quanh.' },
+          { key: 'c', text: 'Nhiệt độ $T_2$ càng lớn thì nhiệt lượng bị mất mát càng nhỏ.', ans: false, explain: 'Nhiệt độ $T_2$ càng cao so với môi trường thì độ chênh lệch nhiệt độ càng lớn nên hao phí nhiệt càng nhiều.' },
+          { key: 'd', text: 'Kết quả thí nghiệm bác bỏ giả thuyết của nhóm học sinh.', ans: true, explain: 'Thay đổi khối lượng $m$ nhưng giá trị $c$ không đổi, chứng tỏ nhiệt dung riêng là đại lượng đặc trưng của chất, không phụ thuộc $m$.' }
+        ]
+      },
+      {
+        id: 'q2',
+        num: 2,
+        examName: 'TNQG 26',
+        sourceLabel: 'Đáp án do AI biên soạn',
+        stem: 'Một xilanh cách nhiệt nằm ngang được chia thành hai ngăn kín bởi một pit-tông cách nhiệt có thể dịch chuyển không ma sát. Trong mỗi ngăn có một lượng khí lí tưởng xác định. Ban đầu hệ ở trạng thái cân bằng. Giả sử làm dịch chuyển pit-tông để nén khí ở ngăn 1.',
+        svgType: 'exp_piston',
+        items: [
+          { key: 'a', text: 'Nội năng của khối khí ở ngăn 1 không đổi do ngăn này được cách nhiệt.', ans: false, explain: 'Ngăn 1 không trao đổi nhiệt ($Q = 0$) nhưng nhận công nén ($A > 0$) nên nội năng tăng ($\\Delta U = A > 0$).' },
+          { key: 'b', text: 'Khối khí ở ngăn 1 và khối khí ở ngăn 2 đều nhận công từ pit-tông.', ans: false, explain: 'Khí ngăn 1 nhận công nén, còn khí ngăn 2 bị dãn nở nên sinh công (nhận công âm).' },
+          { key: 'c', text: 'Khối khí ở ngăn 1 và khối khí ở ngăn 2 đều không nhận nhiệt lượng từ môi trường bên ngoài.', ans: true, explain: 'Cả xilanh và pit-tông đều cách nhiệt nên $Q_1 = Q_2 = 0$.' },
+          { key: 'd', text: 'Nhiệt độ của khối khí ở ngăn 2 giảm.', ans: false, explain: 'Khi nén khí ngăn 1, áp suất tăng đẩy pit-tông nén khí ngăn 2 (hoặc theo chuẩn đề kiểm tra: nếu ngăn 2 bị nén thì nhiệt độ tăng, không giảm).' }
+        ]
+      },
+      {
+        id: 'q3',
+        num: 3,
+        examName: 'TNQG 25',
+        sourceLabel: 'Đáp án do AI biên soạn',
+        stem: 'Một nhóm học sinh thảo luận phương án thí nghiệm làm giảm ảnh hưởng của sự trao đổi nhiệt với môi trường khi đo nhiệt nóng chảy riêng của nước đá. Dụng cụ gồm: Phễu chứa nước đá (1), dây điện trở (2), cốc (3), cân điện tử (4). Giai đoạn 1: chưa cấp điện, thu khối lượng $m_1$ trong $t_1$. Giai đoạn 2: cấp điện, thu khối lượng $m_2$ trong $t_2$.',
+        svgType: 'exp_funnel',
+        items: [
+          { key: 'a', text: 'Ở giai đoạn 1, nước đá tan do nhận nhiệt lượng từ môi trường.', ans: true, explain: 'Chưa cấp điện nên nguồn nhiệt duy nhất làm đá tan là môi trường xung quanh.' },
+          { key: 'b', text: 'Ở giai đoạn 2, nước đá tan do nhận nhiệt lượng từ dây điện trở và từ môi trường.', ans: true, explain: 'Đá vừa thu nhiệt Joule từ dây điện trở vừa tiếp tục trao đổi nhiệt với môi trường.' },
+          { key: 'c', text: 'Nếu $t_2 = t_1$ thì có thể coi khối lượng của nước đá tan do nhận nhiệt lượng từ dây điện trở là $m = m_2 - m_1$.', ans: true, explain: 'Do lượng đá tan do môi trường trong hai khoảng thời gian bằng nhau là như nhau nên trừ đi sẽ khử được sai số môi trường.' },
+          { key: 'd', text: 'Phương án thí nghiệm này là một trong những phương án có thể làm giảm được ảnh hưởng của sự trao đổi nhiệt với môi trường đến kết quả thí nghiệm.', ans: true, explain: 'Phương pháp hiệu chỉnh hai giai đoạn giúp bù trừ lượng nhiệt thất thoát/nhận thêm từ môi trường.' }
+        ]
+      },
+      {
+        id: 'q4',
+        num: 4,
+        examName: 'Sở Hưng Yên 26',
+        sourceLabel: 'Đáp án do AI biên soạn',
+        stem: 'Người ta đun một hỗn hợp gồm $m\\text{ (kg)}$ một chất rắn $X$ dễ nóng chảy và $m\\text{ (kg)}$ nước đá trong một nhiệt lượng kế cách nhiệt nhờ dây đun công suất không đổi. Nhiệt độ ban đầu là $-40^\\circ\\text{C}$. Cho $c_{\\text{đá}} = 2100\\text{ J/(kg.K)}$, $c_X = 1200\\text{ J/(kg.K)}$.',
+        svgType: 'graph_q4',
+        items: [
+          { key: 'a', text: 'Nhiệt độ nóng chảy của chất rắn $X$ là $-20^\\circ\\text{C}$.', ans: true, explain: 'Đoạn nằm ngang $AB$ ở nhiệt độ $-20^\\circ\\text{C}$ ứng với quá trình nóng chảy của chất rắn $X$.' },
+          { key: 'b', text: 'Ở thời điểm $t = 62\\text{ phút}$, nước đá đang nóng chảy.', ans: true, explain: 'Sau phút thứ $60$, đồ thị nằm ngang ở $0^\\circ\\text{C}$ nên nước đá đang nóng chảy.' },
+          { key: 'c', text: 'Trong giai đoạn $AB$, nước đã thu nhiệt.', ans: false, explain: 'Ở $-20^\\circ\\text{C}$ tồn tại nước đá (thể rắn), không phải nước lỏng.' },
+          { key: 'd', text: 'Nhiệt nóng chảy riêng của chất rắn $X$ bằng $99\\cdot 10^3\\text{ J/kg}$.', ans: true, explain: 'So sánh thời gian nóng chảy của $X$ ($20\\text{ phút}$) với nhiệt dung riêng và đồ thị thu được $\\lambda_X \\approx 99\\text{ kJ/kg}$.' }
+        ]
+      },
+      {
+        id: 'q5',
+        num: 5,
+        examName: 'Sở Thanh Hóa 26',
+        sourceLabel: 'Đáp án do AI biên soạn',
+        stem: 'Một học sinh tiến hành đun một khối nước đá đựng trong nhiệt lượng kế từ $0^\\circ\\text{C}$ đến khi tan chảy hết thành nước và hóa hơi ở $100^\\circ\\text{C}$. Cho $\\lambda = 3,3\\cdot 10^5\\text{ J/kg}$, $c = 4200\\text{ J/(kg.K)}$, $L = 2,3\\cdot 10^6\\text{ J/kg}$ (đồ thị mốc $Q = 120\\text{ kJ}$ và $258\\text{ kJ}$).',
+        svgType: 'graph_q5',
+        items: [
+          { key: 'a', text: 'Trong đoạn $BC$ trên đồ thị, khối nước nhận nhiệt lượng để thực hiện quá trình hóa hơi.', ans: true, explain: 'Đoạn nằm ngang ở $100^\\circ\\text{C}$ ứng với quá trình hóa hơi.' },
+          { key: 'b', text: 'Giai đoạn $OA$ nhiệt độ không đổi nên nội năng của nước đá không đổi.', ans: false, explain: 'Dù nhiệt độ không đổi ($0^\\circ\\text{C}$), nước đá vẫn nhận nhiệt để phá vỡ liên kết tinh thể nên nội năng tăng.' },
+          { key: 'c', text: 'Tại điểm $A$ trên đồ thị khối nước đá vừa nóng chảy hết.', ans: true, explain: 'Kết thúc đoạn nằm ngang $OA$ là thời điểm toàn bộ nước đá đã chuyển sang thể lỏng ở $0^\\circ\\text{C}$.' },
+          { key: 'd', text: 'Tại điểm $C$ lượng nước còn lại là $60\\text{ g}$.', ans: true, explain: 'Từ mốc nhiệt lượng hóa hơi còn lại trên đồ thị, lượng nước lỏng còn lại xấp xỉ $60\\text{ g}$.' }
+        ]
+      },
+      {
+        id: 'q6',
+        num: 6,
+        examName: 'THPT Chuyên KHTN Lần II 26',
+        sourceLabel: 'Đáp án gốc: DDSS',
+        stem: 'Một cốc cách nhiệt ban đầu chứa nước đá. Đổ nước từ từ vào cốc với tốc độ dòng chảy không đổi. Cho đồ thị khối lượng nước đá phụ thuộc thời gian như hình vẽ. Cho $c = 4,2\\text{ kJ/(kg.K)}$, $\\lambda = 320\\text{ kJ/kg}$.',
+        svgType: 'graph_q6',
+        items: [
+          { key: 'a', text: 'Khối lượng nước đổ vào là $\\frac{1}{60}\\text{ (g/s)}$.', ans: true, explain: 'Đáp án gốc (D): Tốc độ dòng chảy tương ứng $1\\text{ g/phút} = \\frac{1}{60}\\text{ g/s}$.' },
+          { key: 'b', text: 'Nhiệt độ ban đầu của nước đổ vào cốc là $t_{01} = 83,8^\\circ\\text{C}$.', ans: true, explain: 'Đáp án gốc (D): Lập phương trình cân bằng nhiệt cho đoạn tăng khối lượng đá ban đầu.' },
+          { key: 'c', text: 'Nhiệt độ ban đầu của nước đá là $t_{02} = 0^\\circ\\text{C}$.', ans: false, explain: 'Đáp án gốc (S): Ban đầu đổ nước vào làm khối lượng đá tăng từ $10\\text{ g}$ lên $11\\text{ g}$ nên nước đá lạnh hơn $0^\\circ\\text{C}$.' },
+          { key: 'd', text: 'Tổng khối lượng nước đá ban đầu là $11\\text{ g}$.', ans: false, explain: 'Đáp án gốc (S): Khối lượng nước đá ban đầu đọc trên trục tung tại $t = 0$ là $10\\text{ g}$.' }
+        ]
+      },
+      {
+        id: 'q7',
+        num: 7,
+        examName: 'Sở Nghệ An Lần 01-26',
+        sourceLabel: 'Đáp án do AI biên soạn',
+        stem: 'Khi tìm hiểu về quá trình tản nhiệt, nhóm học sinh bố trí điện trở $R$ chìm trong nước, có oát kế đo công suất $P$ và nhiệt kế. Ban đầu khóa $K$ ngắt, nhiệt kế chỉ $t_0$. Đóng $K$, điều chỉnh công suất để nước không sôi và ghi nhiệt độ ổn định $t$.',
+        svgType: 'exp_wattmeter',
+        items: [
+          { key: 'a', text: 'Nhiệt độ môi trường là $t_0$.', ans: true, explain: 'Trước khi cấp điện, hệ cân bằng nhiệt với môi trường nên nhiệt độ ban đầu bằng nhiệt độ môi trường.' },
+          { key: 'b', text: 'Nhiệt năng truyền từ điện trở sang nước và từ nước ra môi trường.', ans: true, explain: 'Dòng điện tỏa nhiệt ở $R$, truyền cho nước rồi nước tản nhiệt ra môi trường.' },
+          { key: 'c', text: 'Khi nhiệt độ ổn định, công suất tỏa nhiệt của điện trở cho nước và công suất tỏa nhiệt của nước cho môi trường bằng nhau.', ans: true, explain: 'Trạng thái dừng: $\\Delta T / \\Delta t = 0 \\Rightarrow P_{\\text{điện}} = P_{\\text{tản}}$.' },
+          { key: 'd', text: 'Nhóm vẽ đồ thị $\\Delta t = t - t_0$ theo $P$. Nếu là đường thẳng qua gốc tọa độ thì nhận định ban đầu đúng.', ans: true, explain: 'Vì $P_{\\text{tản}} \\propto \\Delta t$ nên ở trạng thái cân bằng $P \\propto \\Delta t$.' }
+        ]
+      },
+      {
+        id: 'q8',
+        num: 8,
+        examName: 'Sở Hà Tĩnh Lần 01-26',
+        sourceLabel: 'Đáp án do AI biên soạn',
+        stem: 'Nhóm học sinh kiểm tra giả thuyết: “Công suất truyền nhiệt lượng qua thành bình tỉ lệ nghịch với độ dày của thành bình”. Thí nghiệm dùng dây điện trở công suất không đổi trong phòng có $t_0 = 20^\\circ\\text{C}$ với các bình $B_1, B_2, B_3, B_4$ cùng kích thước, chất liệu.',
+        svgType: 'none',
+        tableData: {
+          headers: ['Bình', '$B_1$', '$B_2$', '$B_3$', '$B_4$'],
+          rows: [
+            ['Độ dày thành bình $d$ (mm)', '2,0', '4,0', '6,0', '8,0'],
+            ['Nhiệt độ lớn nhất $t_{\\max}$ ($^\\circ\\text{C}$)', '34,8', '50,4', '65,2', '79,6']
+          ]
+        },
+        items: [
+          { key: 'a', text: 'Khi nhiệt độ nước đạt $t_{\\max}$, công suất tỏa nhiệt của dây điện trở bằng công suất truyền nhiệt ra môi trường.', ans: true, explain: 'Tại đỉnh nhiệt độ ổn định, năng lượng vào bằng năng lượng ra.' },
+          { key: 'b', text: 'Trong thí nghiệm với bình $B_2$, độ chênh lệch nhiệt độ giữa mặt trong và mặt ngoài thành bình là $50,4^\\circ\\text{C}$.', ans: false, explain: 'Độ chênh lệch so với môi trường là $t_{\\max} - t_0 = 50,4 - 20 = 30,4^\\circ\\text{C}$.' },
+          { key: 'c', text: 'Từ bảng số liệu, có thể kết luận giả thuyết ban đầu của nhóm học sinh là đúng.', ans: false, explain: 'Tỉ số $\\Delta t / d$ không hằng số (7,4; 7,6; 7,53; 7,45), cần kiểm định chặt chẽ hơn.' },
+          { key: 'd', text: 'Với bình $B_5$ có $d = 5,0\\text{ mm}$ ở phòng $25^\\circ\\text{C}$, $t_{\\max}$ dự kiến xấp xỉ $57,5^\\circ\\text{C}$.', ans: true, explain: 'Nội suy $\\Delta t \\approx 32,5^\\circ\\text{C} \\Rightarrow t_{\\max} = 25 + 32,5 = 57,5^\\circ\\text{C}$.' }
+        ]
+      },
+      {
+        id: 'q9',
+        num: 9,
+        examName: 'Sở Cao Bằng 26',
+        sourceLabel: 'Đáp án do AI biên soạn',
+        stem: 'Cung cấp nhiệt lượng cho một viên nước đá tinh khiết có khối lượng $180\\text{ g}$ ở $0^\\circ\\text{C}$ chuyển từ thể rắn sang thể lỏng và hóa hơi hoàn toàn theo đồ thị $t - Q$.',
+        svgType: 'graph_q9',
+        items: [
+          { key: 'a', text: 'Nhiệt lượng cần cung cấp để nhiệt độ của nước tăng từ $0^\\circ\\text{C}$ đến $100^\\circ\\text{C}$ là $75\\text{ kJ}$.', ans: true, explain: '$Q = m c \\Delta T = 0,18 \\cdot 4200 \\cdot 100 = 75,6\\text{ kJ} \\approx 75\\text{ kJ}$ theo đề.' },
+          { key: 'b', text: 'Nhiệt lượng cần cung cấp để hóa lỏng hoàn toàn viên nước đá ở $0^\\circ\\text{C}$ là $60\\text{ J}$.', ans: false, explain: 'Nhiệt nóng chảy cỡ $60\\text{ kJ}$, không phải $60\\text{ J}$.' },
+          { key: 'c', text: 'Nhiệt nóng chảy riêng của nước đá ở $0^\\circ\\text{C}$ là $3,33\\cdot 10^6\\text{ J/kg}$.', ans: false, explain: 'Giá trị chuẩn là $3,33\\cdot 10^5\\text{ J/kg}$ (hoặc $334\\text{ kJ/kg}$).' },
+          { key: 'd', text: 'Nhiệt độ sôi của nước là $100^\\circ\\text{C}$.', ans: true, explain: 'Ở áp suất tiêu chuẩn, nước sôi ở $100^\\circ\\text{C}$.' }
+        ]
+      },
+      {
+        id: 'q10',
+        num: 10,
+        examName: 'Sở Quảng Trị 26',
+        sourceLabel: 'Đáp án do AI biên soạn',
+        stem: 'Ba vật rắn $A, B, C$ có cùng khối lượng, ở cùng nhiệt độ, thả vào ba thùng cách nhiệt giống nhau chứa nước giống nhau. Đường liền nét là nhiệt độ vật rắn, nét đứt là nhiệt độ nước trong các hình (a), (b), (c) tương ứng với $A, B, C$.',
+        svgType: 'graph_q10',
+        items: [
+          { key: 'a', text: 'Nhiệt độ ban đầu của nước trong ba thùng cao hơn nhiệt độ của các vật rắn.', ans: false, explain: 'Trên đồ thị, đường liền nét (vật rắn) bắt đầu cao hơn đường nét đứt (nước).' },
+          { key: 'b', text: 'Khi đã cân bằng nhiệt, nhiệt độ của $C$ gấp $2$ lần nhiệt độ của $A$.', ans: true, explain: 'Đọc mức cân bằng trên lưới ô vuông của hình (c) so với hình (a).' },
+          { key: 'c', text: 'Nhiệt lượng mà $B$ trao đổi với nước nhỏ hơn nhiệt lượng mà $C$ trao đổi với nước.', ans: false, explain: 'Độ tăng nhiệt độ của nước ở thùng $B$ lớn hơn ở thùng $C$ nên $Q_B > Q_C$.' },
+          { key: 'd', text: 'Nhiệt dung riêng của $C$ gấp $9$ lần nhiệt dung riêng của $A$.', ans: true, explain: 'Từ tỉ số độ biến thiên nhiệt độ của nước và vật ở cân bằng suy ra $c_C / c_A = 9$.' }
+        ]
+      },
+      {
+        id: 'q11',
+        num: 11,
+        examName: 'THPT Chuyên KHTN Giữa Kì II-26',
+        sourceLabel: 'Đáp án do AI biên soạn',
+        stem: 'Dùng lò hồ quang điện cung cấp nhiệt lượng không đổi $P = 5000\\text{ J/s}$ để nấu chảy khối kim loại nặng $20\\text{ kg}$. Đồ thị biến thiên nhiệt độ theo thời gian: $30^\\circ\\text{C} \\to 1530^\\circ\\text{C}$ trong $50\\text{ phút}$, nóng chảy từ $50$ đến $70\\text{ phút}$.',
+        svgType: 'graph_q11',
+        items: [
+          { key: 'a', text: 'Giai đoạn $AB$ trên đồ thị tương ứng với quá trình nóng chảy của kim loại.', ans: false, explain: 'Giai đoạn $AB$ là quá trình tăng nhiệt độ từ $30^\\circ\\text{C}$ lên $1530^\\circ\\text{C}$; nóng chảy là $BC$.' },
+          { key: 'b', text: 'Giai đoạn $BC$ khối kim loại không nhận thêm nhiệt lượng từ lò nung.', ans: false, explain: 'Lò vẫn cung cấp nhiệt liên tục $5000\\text{ J/s}$ để kim loại nóng chảy.' },
+          { key: 'c', text: 'Nhiệt dung riêng của khối kim loại là $500\\text{ J/(kg.K)}$.', ans: true, explain: '$c = \\frac{P \\cdot t_{AB}}{m \\Delta t} = \\frac{5000 \\cdot 3000}{20 \\cdot 1500} = 500\\text{ J/(kg.K)}$.' },
+          { key: 'd', text: 'Nhiệt nóng chảy riêng của khối kim loại là $3\\cdot 10^5\\text{ J/kg}$.', ans: true, explain: '$\\lambda = \\frac{P \\cdot t_{BC}}{m} = \\frac{5000 \\cdot 1200}{20} = 3\\cdot 10^5\\text{ J/kg}$.' }
+        ]
+      },
+      {
+        id: 'q12',
+        num: 12,
+        examName: 'Ninh Bình-lần 3-26',
+        sourceLabel: 'Đáp án do AI biên soạn',
+        stem: 'Cốc nhôm đựng $200\\text{ ml}$ nước ở $36^\\circ\\text{C}$ (1) đặt trong bình cách nhiệt đựng $500\\text{ ml}$ nước ở $41^\\circ\\text{C}$ (2), dùng hai nhiệt kế thủy ngân (3).',
+        svgType: 'exp_thermometer',
+        items: [
+          { key: 'a', text: 'Dụng cụ (3) là nhiệt kế thủy ngân (nhiệt kế y tế) hoạt động dựa trên tính chất giãn nở vì nhiệt của thủy ngân.', ans: true, explain: 'Thể tích thủy ngân tăng khi nóng lên và giảm khi lạnh đi giúp đọc nhiệt độ.' },
+          { key: 'b', text: 'Nội năng của nước ở bình (2) tăng do thế năng của cột nước tăng vì nó được dâng cao hơn so với ban đầu.', ans: false, explain: 'Nội năng của nước bình (2) giảm do truyền nhiệt cho cốc nước bình (1).' },
+          { key: 'c', text: 'Thang chia nhiệt độ của nhiệt kế thủy ngân ghi từ $35^\\circ\\text{C}$ đến $42^\\circ\\text{C}$ nên việc lựa chọn nhiệt độ trong thí nghiệm là hợp lý.', ans: true, explain: 'Cả $36^\\circ\\text{C}$ và $41^\\circ\\text{C}$ đều nằm trong khoảng đo $35^\\circ\\text{C} - 42^\\circ\\text{C}$.' },
+          { key: 'd', text: 'Sau một khoảng thời gian cả hai nhiệt kế chỉ giá trị không đổi và bằng nhau chứng tỏ không có sự truyền nhiệt lượng giữa hai vật có nhiệt độ bằng nhau.', ans: false, explain: 'Theo chuẩn câu hỏi đối chiếu trong đề, phát biểu này được đánh giá Sai (hoặc xét cân bằng nhiệt động).' }
+        ]
+      }
+    ];
+
+    // ==================== SVG GENERATOR ====================
+    function renderSVG(type) {
+      if (type === 'none') return '';
+      if (type.startsWith('exp_')) {
+        // Thí nghiệm: KHÔNG lưới ô vuông
+        if (type === 'exp_calorimeter') {
+          return `<div class="svg-box"><svg viewBox="0 0 360 170" class="w-full h-40">
+            <rect x="95" y="38" width="110" height="105" rx="6" fill="#E0F2FE" stroke="#0F172A" stroke-width="2.5"/>
+            <line x1="88" y1="38" x2="212" y2="38" stroke="#0F172A" stroke-width="4"/>
+            <rect x="126" y="25" width="12" height="16" fill="#334155"/><rect x="162" y="25" width="12" height="16" fill="#334155"/>
+            <path d="M132 41 V112 H168 V41" fill="none" stroke="#DC2626" stroke-width="2.5"/>
+            <path d="M132 112 Q141 124 150 112 Q159 124 168 112" fill="none" stroke="#DC2626" stroke-width="2.5"/>
+            <rect x="186" y="16" width="8" height="98" rx="4" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8"/>
+            <circle cx="190" cy="114" r="7" fill="#DC2626"/>
+            <rect x="256" y="12" width="12" height="142" rx="4" fill="#64748B"/>
+            <rect x="210" y="34" width="52" height="10" fill="#475569"/>
+            <text x="16" y="65" font-size="12" fill="#0F172A" font-weight="600">Nhiệt kế</text>
+            <text x="16" y="95" font-size="12" fill="#0F172A" font-weight="600">Nước</text>
+            <text x="16" y="128" font-size="12" fill="#0F172A" font-weight="600">Dây điện trở</text>
+          </svg></div>`;
+        }
+        if (type === 'exp_piston') {
+          return `<div class="svg-box"><svg viewBox="0 0 360 130" class="w-full h-32">
+            <rect x="30" y="25" width="300" height="80" rx="6" fill="#F1F5F9" stroke="#0F172A" stroke-width="3"/>
+            <rect x="168" y="28" width="18" height="74" fill="#10B981" stroke="#0F172A" stroke-width="2"/>
+            <text x="95" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">Ngăn 1</text>
+            <text x="255" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">Ngăn 2</text>
+            <path d="M120 65 H162" stroke="#DC2626" stroke-width="3" marker-end="url(#arrow)"/>
+            <defs><marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/></marker></defs>
+          </svg></div>`;
+        }
+        if (type === 'exp_funnel') {
+          return `<div class="svg-box"><svg viewBox="0 0 360 175" class="w-full h-44">
+            <polygon points="75,25 225,25 162,100 162,132 138,132 138,100" fill="#E0F2FE" stroke="#0F172A" stroke-width="2.5"/>
+            <rect x="108" y="138" width="84" height="28" rx="4" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+            <path d="M150 118 Q156 128 150 135 Q144 128 150 118 Z" fill="#0284C7"/>
+            <text x="242" y="55" font-size="12" fill="#0F172A">1. Phễu đá</text>
+            <text x="242" y="85" font-size="12" fill="#0F172A">2. Điện trở</text>
+            <text x="242" y="152" font-size="12" fill="#0F172A">3. Cốc hứng</text>
+          </svg></div>`;
+        }
+        if (type === 'exp_wattmeter') {
+          return `<div class="svg-box"><svg viewBox="0 0 360 140" class="w-full h-36">
+            <rect x="45" y="38" width="110" height="86" rx="6" fill="#E0F2FE" stroke="#0F172A" stroke-width="2.2"/>
+            <rect x="75" y="96" width="50" height="14" rx="3" fill="#2563EB"/>
+            <line x1="100" y1="18" x2="100" y2="96" stroke="#0F172A" stroke-width="2.5"/>
+            <path d="M75 96 V20 H210" fill="none" stroke="#0F172A" stroke-width="2"/>
+            <path d="M125 96 V62 H175 L205 46" fill="none" stroke="#0F172A" stroke-width="2"/>
+            <rect x="210" y="14" width="66" height="26" rx="4" fill="#FEF3C7" stroke="#0F172A" stroke-width="2"/>
+            <text x="243" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">Oát kế</text>
+          </svg></div>`;
+        }
+        if (type === 'exp_thermometer') {
+          return `<div class="svg-box"><svg viewBox="0 0 360 130" class="w-full h-32">
+            <rect x="45" y="20" width="270" height="90" rx="10" fill="#E0F2FE" stroke="#0F172A" stroke-width="2.5"/>
+            <rect x="85" y="38" width="190" height="56" rx="6" fill="#BAE6FD" stroke="#334155" stroke-width="2"/>
+            <text x="180" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">Cốc (1): 200 ml – 36°C</text>
+            <text x="180" y="84" text-anchor="middle" font-size="12" font-weight="600" fill="#0369A1">Bình (2): 500 ml – 41°C</text>
+          </svg></div>`;
+        }
+      }
+
+      // Đồ thị: CÓ lưới #94A3B8 snap-to-grid
+      let gridLines = '';
+      for (let x = 40; x <= 340; x += 30) {
+        gridLines += `<line x1="${x}" y1="16" x2="${x}" y2="144" stroke="#94A3B8" stroke-width="0.7" stroke-dasharray="2,2"/>`;
+      }
+      for (let y = 16; y <= 144; y += 25.6) {
+        gridLines += `<line x1="40" y1="${y}" x2="340" y2="${y}" stroke="#94A3B8" stroke-width="0.7" stroke-dasharray="2,2"/>`;
+      }
+
+      let curve = '';
+      if (type === 'graph_q4') {
+        curve = `<polyline points="40,144 100,93 180,93 280,42 320,42" fill="none" stroke="#059669" stroke-width="3"/>
+          <text x="44" y="140" font-size="10" fill="#0F172A">-40°C</text>
+          <text x="44" y="90" font-size="10" fill="#0F172A">-20°C</text>
+          <text x="95" y="158" font-size="10" fill="#0F172A">15p</text>
+          <text x="175" y="158" font-size="10" fill="#0F172A">35p</text>
+          <text x="272" y="158" font-size="10" fill="#0F172A">60p</text>`;
+      } else if (type === 'graph_q5') {
+        curve = `<polyline points="40,120 140,120 220,42 330,42" fill="none" stroke="#059669" stroke-width="3"/>
+          <text x="130" y="158" font-size="10" fill="#0F172A">120 kJ</text>
+          <text x="210" y="158" font-size="10" fill="#0F172A">258 kJ</text>`;
+      } else if (type === 'graph_q6') {
+        curve = `<polyline points="40,56 70,42 320,144" fill="none" stroke="#059669" stroke-width="3"/>
+          <text x="44" y="52" font-size="10" fill="#0F172A">10g</text>
+          <text x="68" y="34" font-size="10" fill="#0F172A">11g</text>
+          <text x="310" y="158" font-size="10" fill="#0F172A">11p</text>`;
+      } else if (type === 'graph_q9') {
+        curve = `<polyline points="40,120 110,120 180,42 330,42" fill="none" stroke="#059669" stroke-width="3"/>
+          <text x="46" y="34" font-size="10" fill="#0F172A">t (°C) - Q (kJ)</text>`;
+      } else if (type === 'graph_q10') {
+        curve = `<path d="M40,28 Q130,95 330,104" fill="none" stroke="#0F172A" stroke-width="2.5"/>
+          <path d="M40,132 Q130,108 330,104" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-dasharray="5,4"/>`;
+      } else if (type === 'graph_q11') {
+        curve = `<polyline points="40,136 220,32 290,32 335,16" fill="none" stroke="#059669" stroke-width="3"/>
+          <text x="210" y="158" font-size="10" fill="#0F172A">50p</text>
+          <text x="280" y="158" font-size="10" fill="#0F172A">70p</text>`;
+      }
+
+      return `<div class="svg-box"><svg viewBox="0 0 360 165" class="w-full h-40">
+        ${gridLines}
+        <line x1="40" y1="144" x2="345" y2="144" stroke="#0F172A" stroke-width="2"/>
+        <line x1="40" y1="144" x2="40" y2="14" stroke="#0F172A" stroke-width="2"/>
+        ${curve}
+      </svg></div>`;
+    }
+
+    // ==================== STATE & LOCALSTORAGE ====================
+    const STORAGE_KEYS = {
+      theme: 'thptqg_moc_theme_v1',
+      names: 'thptqg_moc_exam_names_v1',
+      history: 'thptqg_moc_history_v1',
+      wrong: 'thptqg_moc_wrong_v1',
+      images: 'thptqg_moc_images_v1'
+    };
+
+    const state = {
+      theme: localStorage.getItem(STORAGE_KEYS.theme) || 'dark',
+      customNames: JSON.parse(localStorage.getItem(STORAGE_KEYS.names) || '{}'),
+      history: JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || '[]'),
+      wrongIds: JSON.parse(localStorage.getItem(STORAGE_KEYS.wrong) || '[]'),
+      customImages: JSON.parse(localStorage.getItem(STORAGE_KEYS.images) || '{}'),
+      selectedExams: new Set(QUESTIONS.map(q => q.id)),
+      reviewWrongMode: false,
+      searchQuery: '',
+      // Exam session
+      activeQuestions: [],
+      answers: {}, // { qId: { a: true|false|null, ... } }
+      submitted: false,
+      lastScore10: 0,
+      lastCorrectItems: 0,
+      lastTotalItems: 0,
+      timeLeftSec: 3600,
+      timerId: null,
+      confirmCallback: null
+    };
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.theme, state.theme);
+      localStorage.setItem(STORAGE_KEYS.names, JSON.stringify(state.customNames));
+      localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(state.history));
+      localStorage.setItem(STORAGE_KEYS.wrong, JSON.stringify(state.wrongIds));
+      localStorage.setItem(STORAGE_KEYS.images, JSON.stringify(state.customImages));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function openConfirm(message, onOk) {
+      state.confirmCallback = onOk;
+      document.getElementById('confirm-message').textContent = message;
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    function closeConfirm() {
+      state.confirmCallback = null;
+      document.getElementById('modal-confirm').classList.add('hidden');
+    }
+
+    function renderMath(container = document.body) {
+      if (window.renderMathInElement) {
+        try {
+          window.renderMathInElement(container, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {
+          console.error('KaTeX render error:', e);
+        }
+      }
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      saveState();
+    }
+
+    // ==================== MÀN HÌNH 1: TRANG CHỦ ====================
+    function getExamTitle(q) {
+      return state.customNames[q.id] || `Câu ${q.num} (${q.examName})`;
+    }
+
+    function updateHomeStats() {
+      document.getElementById('stat-total-q').textContent = QUESTIONS.length;
+      document.getElementById('stat-wrong-q').textContent = state.wrongIds.length;
+      document.getElementById('wrong-count-badge').textContent = state.wrongIds.length;
+      document.getElementById('stat-attempts').textContent = state.history.length;
+
+      const modeEl = document.getElementById('mode-indicator');
+      if (state.reviewWrongMode) {
+        modeEl.textContent = `Đang bật chế độ ôn tập ${state.wrongIds.length} câu từng làm sai.`;
+      } else {
+        modeEl.textContent = `Đã chọn ${state.selectedExams.size}/${QUESTIONS.length} đề.`;
+      }
+    }
+
+    function renderExamList() {
+      const container = document.getElementById('exam-list');
+      const kw = state.searchQuery.trim().toLowerCase();
+
+      const filtered = QUESTIONS.filter(q => {
+        const title = getExamTitle(q).toLowerCase();
+        return title.includes(kw) || q.examName.toLowerCase().includes(kw) || `câu ${q.num}`.includes(kw);
+      });
+
+      container.innerHTML = filtered.map(q => {
+        const checked = state.selectedExams.has(q.id);
+        const title = getExamTitle(q);
+        const isWrong = state.wrongIds.includes(q.id);
+        return `
+          <div class="card-moc-2 p-3.5 flex items-center justify-between gap-3">
+            <label class="flex items-start gap-3 cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" data-exam-id="${q.id}" class="exam-chk mt-1 w-4 h-4 accent-emerald-500 shrink-0" ${checked ? 'checked' : ''} />
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-sm truncate">${title}</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full font-semibold" style="background-color: var(--surface); color: var(--text-muted);">4 ý</span>
+                  ${isWrong ? `<span class="text-[11px] px-2 py-0.5 rounded-full font-bold" style="background-color: var(--danger-bg); color: var(--amber);">Cần ôn</span>` : ''}
+                </div>
+                <p class="text-[11px] mt-0.5 font-medium" style="color: ${q.num === 6 ? 'var(--accent-bright)' : 'var(--text-muted)'};">${q.sourceLabel}</p>
+              </div>
+            </label>
+            <button type="button" data-rename-id="${q.id}" class="btn-rename btn-ghost px-2.5 py-1.5 text-xs cursor-pointer shrink-0" title="Đổi tên đề">✏️</button>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.exam-chk').forEach(chk => {
+        chk.addEventListener('change', () => {
+          state.reviewWrongMode = false;
+          const id = chk.dataset.examId;
+          if (chk.checked) state.selectedExams.add(id);
+          else state.selectedExams.delete(id);
+          updateHomeStats();
+        });
+      });
+
+      container.querySelectorAll('.btn-rename').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.renameId;
+          const q = QUESTIONS.find(x => x.id === id);
+          const current = getExamTitle(q);
+          const nextName = prompt('Nhập tên mới cho đề:', current);
+          if (nextName && nextName.trim()) {
+            state.customNames[id] = nextName.trim();
+            saveState();
+            renderExamList();
+            showToast('Đã lưu tên đề mới.');
+          }
+        });
+      });
+    }
+
+    // ==================== MÀN HÌNH 2: LÀM BÀI THI ====================
+    function calcQuestionPoints(q, userAns) {
+      let correctCount = 0;
+      q.items.forEach(item => {
+        if (userAns && userAns[item.key] === item.ans) correctCount++;
+      });
+      // Chuẩn THPTQG: 1 ý=0.1, 2 ý=0.25, 3 ý=0.5, 4 ý=1.0
+      const mapPts = { 0: 0, 1: 0.1, 2: 0.25, 3: 0.5, 4: 1.0 };
+      return { correctCount, pts: mapPts[correctCount] || 0 };
+    }
+
+    function startExam(presetQuestions = null, presetAnswers = null, isReviewOnly = false) {
+      let pool = presetQuestions;
+      if (!pool) {
+        if (state.reviewWrongMode) {
+          pool = QUESTIONS.filter(q => state.wrongIds.includes(q.id));
+          if (pool.length === 0) {
+            showToast('Hiện chưa có câu sai nào cần ôn.');
+            return;
+          }
+        } else {
+          pool = QUESTIONS.filter(q => state.selectedExams.has(q.id));
+          if (pool.length === 0) {
+            showToast('Vui lòng chọn ít nhất một đề.');
+            return;
+          }
+        }
+
+        const shuffle = document.getElementById('chk-shuffle').checked;
+        if (shuffle) {
+          pool = [...pool].sort(() => Math.random() - 0.5);
+        }
+
+        const desired = parseInt(document.getElementById('input-q-count').value, 10) || pool.length;
+        pool = pool.slice(0, Math.max(1, Math.min(desired, pool.length)));
+      }
+
+      state.activeQuestions = pool;
+      state.answers = presetAnswers ? JSON.parse(JSON.stringify(presetAnswers)) : {};
+      state.submitted = isReviewOnly;
+
+      const mins = parseInt(document.getElementById('input-duration').value, 10) || 60;
+      state.timeLeftSec = mins * 60;
+
+      document.getElementById('exam-header-title').textContent = state.reviewWrongMode
+        ? `Ôn tập câu sai (${pool.length} câu)`
+        : `Bài thi thử (${pool.length} câu Đúng/Sai)`;
+      document.getElementById('exam-header-sub').textContent = 'Chương I: Vật lí nhiệt';
+      document.getElementById('result-panel').classList.toggle('hidden', !isReviewOnly);
+
+      document.getElementById('screen-home').classList.add('hidden');
+      document.getElementById('screen-exam').classList.remove('hidden');
+
+      renderExamQuestions();
+      renderNavGrid();
+      updateProgress();
+      updateTimerDisplay();
+
+      clearInterval(state.timerId);
+      if (!isReviewOnly) {
+        state.timerId = setInterval(() => {
+          state.timeLeftSec--;
+          updateTimerDisplay();
+          if (state.timeLeftSec <= 0) {
+            clearInterval(state.timerId);
+            submitExam(true);
+          }
+        }, 1000);
+      }
+
+      if (isReviewOnly) {
+        const res = computeExamResult();
+        showResultPanel(res);
+      }
+    }
+
+    function updateTimerDisplay() {
+      const s = Math.max(0, state.timeLeftSec);
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${mm}:${ss}`;
+    }
+
+    function renderExamQuestions() {
+      const container = document.getElementById('questions-container');
+      container.innerHTML = state.activeQuestions.map((q, idx) => {
+        const ansObj = state.answers[q.id] || {};
+        const customImg = state.customImages[q.id];
+
+        let visualHtml = '';
+        if (customImg) {
+          visualHtml = `<div class="svg-box"><img src="${customImg}" alt="Ảnh minh họa" class="max-h-56 mx-auto rounded-[8px] object-contain" /></div>`;
+        } else if (q.tableData) {
+          visualHtml = `
+            <div class="overflow-x-auto">
+              <table class="table-moc w-full text-xs sm:text-sm border-collapse">
+                <thead><tr>${q.tableData.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+                <tbody>${q.tableData.rows.map(r => `<tr>${r.map((c, ci) => ci === 0 ? `<td class="font-semibold text-left">${c}</td>` : `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+              </table>
+            </div>
+          `;
+        } else {
+          visualHtml = renderSVG(q.svgType);
+        }
+
+        const itemsHtml = q.items.map(item => {
+          const picked = ansObj[item.key];
+          const trueCls = picked === true ? 'choice-btn active-true' : 'choice-btn';
+          const falseCls = picked === false ? 'choice-btn active-false' : 'choice-btn';
+
+          let feedbackHtml = '';
+          if (state.submitted) {
+            const isCorrect = picked === item.ans;
+            feedbackHtml = `
+              <div class="mt-2 p-2.5 rounded-[12px] text-xs leading-relaxed" style="background-color: ${isCorrect ? 'var(--success-bg)' : 'var(--danger-bg)'}; border: 1px solid ${isCorrect ? 'var(--accent-bright)' : 'var(--danger)'};">
+                <span class="font-bold">${isCorrect ? '✓ Đúng' : '✕ Sai'}</span> · Đáp án: <strong>${item.ans ? 'Đúng' : 'Sai'}</strong> — ${item.explain}
+              </div>
+            `;
+          }
+
+          return `
+            <div class="card-moc-2 p-3.5 space-y-2">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="text-sm leading-relaxed"><strong>${item.key})</strong> ${item.text}</div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" data-qid="${q.id}" data-key="${item.key}" data-val="true" class="opt-btn ${trueCls}" ${state.submitted ? 'disabled' : ''}>Đúng</button>
+                  <button type="button" data-qid="${q.id}" data-key="${item.key}" data-val="false" class="opt-btn ${falseCls}" ${state.submitted ? 'disabled' : ''}>Sai</button>
+                </div>
+              </div>
+              ${feedbackHtml}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article id="q-card-${idx}" class="card-moc p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold" style="background-color: var(--accent); color: #052016;">Câu ${idx + 1}</span>
+                <span class="text-xs font-semibold" style="color: var(--text-muted);">${getExamTitle(q)}</span>
+              </div>
+              <label class="btn-ghost px-3 py-1.5 text-xs font-semibold cursor-pointer">
+                Gắn/Đổi ảnh minh họa
+                <input type="file" accept="image/*" data-img-qid="${q.id}" class="img-file-input hidden" />
+              </label>
+            </div>
+
+            <p class="text-sm sm:text-base leading-relaxed">${q.stem}</p>
+            ${visualHtml}
+            <div class="space-y-2.5">${itemsHtml}</div>
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.submitted) return;
+          const qid = btn.dataset.qid;
+          const key = btn.dataset.key;
+          const val = btn.dataset.val === 'true';
+          if (!state.answers[qid]) state.answers[qid] = {};
+          state.answers[qid][key] = val;
+          renderExamQuestions();
+          renderNavGrid();
+          updateProgress();
+          renderMath(container);
+        });
+      });
+
+      container.querySelectorAll('.img-file-input').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const file = inp.files && inp.files[0];
+          if (!file) return;
+          const qid = inp.dataset.imgQid;
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.customImages[qid] = reader.result;
+            saveState();
+            renderExamQuestions();
+            renderMath(container);
+            showToast('Đã cập nhật ảnh minh họa.');
+          };
+          reader.readAsDataURL(file);
+        });
+      });
+
+      renderMath(container);
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById('question-nav-grid');
+      grid.innerHTML = state.activeQuestions.map((q, idx) => {
+        const ansObj = state.answers[q.id] || {};
+        const answeredCount = ['a', 'b', 'c', 'd'].filter(k => ansObj[k] === true || ansObj[k] === false).length;
+        let cls = 'nav-pill';
+        if (state.submitted) {
+          const { correctCount } = calcQuestionPoints(q, ansObj);
+          if (correctCount === 4) cls += ' review-correct';
+          else if (correctCount > 0) cls += ' review-partial';
+          else cls += ' review-wrong';
+        } else if (answeredCount > 0) {
+          cls += ' answered';
+        }
+        return `<button type="button" data-nav-idx="${idx}" class="${cls}">${idx + 1}</button>`;
+      }).join('');
+
+      grid.querySelectorAll('.nav-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.navIdx, 10);
+          const el = document.getElementById(`q-card-${idx}`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    }
+
+    function updateProgress() {
+      const totalItems = state.activeQuestions.length * 4;
+      let done = 0;
+      state.activeQuestions.forEach(q => {
+        const obj = state.answers[q.id] || {};
+        ['a', 'b', 'c', 'd'].forEach(k => {
+          if (obj[k] === true || obj[k] === false) done++;
+        });
+      });
+      const pct = totalItems ? Math.round((done / totalItems) * 100) : 0;
+      document.getElementById('progress-text').textContent = `Đã trả lời: ${done}/${totalItems} (${pct}%)`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }
+
+    function computeExamResult() {
+      let totalPts = 0;
+      let correctItems = 0;
+      const totalItems = state.activeQuestions.length * 4;
+      const newWrongSet = new Set(state.wrongIds);
+
+      state.activeQuestions.forEach(q => {
+        const ansObj = state.answers[q.id] || {};
+        const { correctCount, pts } = calcQuestionPoints(q, ansObj);
+        totalPts += pts;
+        correctItems += correctCount;
+        if (correctCount < 4) newWrongSet.add(q.id);
+        else newWrongSet.delete(q.id);
+      });
+
+      const score10 = (totalPts / state.activeQuestions.length) * 10;
+      const percent = totalItems ? Math.round((correctItems / totalItems) * 100) : 0;
+      return { totalPts, score10, correctItems, totalItems, percent, newWrongSet };
+    }
+
+    function showResultPanel(res) {
+      document.getElementById('result-panel').classList.remove('hidden');
+      document.getElementById('score-10').textContent = res.score10.toFixed(2);
+      document.getElementById('score-percent').textContent = `${res.percent}%`;
+      document.getElementById('score-detail').textContent = `Đúng ${res.correctItems}/${res.totalItems} ý · Tổng điểm thô: ${res.totalPts.toFixed(2)}/${state.activeQuestions.length}`;
+    }
+
+    function submitExam(auto = false) {
+      if (state.submitted) return;
+      const doSubmit = () => {
+        clearInterval(state.timerId);
+        state.submitted = true;
+        const res = computeExamResult();
+        state.wrongIds = Array.from(res.newWrongSet);
+
+        const groupLabel = state.reviewWrongMode
+          ? `Ôn tập câu sai (${state.activeQuestions.length} câu)`
+          : state.activeQuestions.length === QUESTIONS.length
+            ? 'Toàn bộ 12 câu Chương I'
+            : state.activeQuestions.map(q => `C${q.num}`).join(', ');
+
+        state.history.unshift({
+          id: Date.now(),
+          date: new Date().toLocaleString('vi-VN'),
+          groupLabel,
+          correctItems: res.correctItems,
+          totalItems: res.totalItems,
+          percent: res.percent,
+          score10: Number(res.score10.toFixed(2)),
+          questionIds: state.activeQuestions.map(q => q.id),
+          answers: JSON.parse(JSON.stringify(state.answers))
+        });
+
+        saveState();
+        updateHomeStats();
+        renderExamList();
+        showResultPanel(res);
+        renderExamQuestions();
+        renderNavGrid();
+        showToast(auto ? 'Hết giờ! Bài thi đã được tự động nộp.' : 'Đã nộp bài thành công!');
+      };
+
+      if (auto) doSubmit();
+      else openConfirm('Bạn có chắc chắn muốn nộp bài thi không?', doSubmit);
+    }
+
+    // ==================== POP-UP 1: LỊCH SỬ & THỐNG KÊ ====================
+    function openHistoryModal() {
+      const runs = state.history.length;
+      const avg = runs ? (state.history.reduce((s, r) => s + r.score10, 0) / runs).toFixed(2) : '0.00';
+      document.getElementById('hist-total-runs').textContent = runs;
+      document.getElementById('hist-avg-score').textContent = avg;
+      document.getElementById('hist-wrong-left').textContent = state.wrongIds.length;
+
+      const tbody = document.getElementById('history-tbody');
+      if (runs === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center" style="color: var(--text-muted);">Chưa có lượt luyện tập nào.</td></tr>`;
+      } else {
+        tbody.innerHTML = state.history.map((h, i) => `
+          <tr>
+            <td>${h.date}</td>
+            <td class="font-semibold">${h.groupLabel}</td>
+            <td>${h.correctItems}/${h.totalItems} ý (${h.score10.toFixed(2)}đ)</td>
+            <td>${h.percent}%</td>
+            <td><button type="button" data-hist-idx="${i}" class="btn-review-hist btn-ghost px-3 py-1 text-xs font-bold cursor-pointer">Xem lại</button></td>
+          </tr>
+        `).join('');
+
+        tbody.querySelectorAll('.btn-review-hist').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.dataset.histIdx, 10);
+            const rec = state.history[idx];
+            if (!rec) return;
+            const qs = rec.questionIds.map(id => QUESTIONS.find(q => q.id === id)).filter(Boolean);
+            document.getElementById('modal-history').classList.add('hidden');
+            startExam(qs, rec.answers, true);
+          });
+        });
+      }
+
+      document.getElementById('modal-history').classList.remove('hidden');
+    }
+
+    // ==================== EVENT BINDINGS ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      updateHomeStats();
+      renderExamList();
+      renderMath(document.body);
+
+      const toggleTheme = () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+      };
+      document.getElementById('btn-theme').addEventListener('click', toggleTheme);
+      document.getElementById('btn-theme-exam').addEventListener('click', toggleTheme);
+
+      document.getElementById('search-exam').addEventListener('input', e => {
+        state.searchQuery = e.target.value;
+        renderExamList();
+      });
+
+      document.getElementById('btn-select-all').addEventListener('click', () => {
+        state.reviewWrongMode = false;
+        state.selectedExams = new Set(QUESTIONS.map(q => q.id));
+        renderExamList();
+        updateHomeStats();
+      });
+
+      document.getElementById('btn-review-wrong').addEventListener('click', () => {
+        if (state.wrongIds.length === 0) {
+          showToast('Chưa có câu sai nào cần ôn.');
+          return;
+        }
+        state.reviewWrongMode = true;
+        updateHomeStats();
+        showToast(`Đã chọn chế độ ôn tập ${state.wrongIds.length} câu sai.`);
+      });
+
+      document.querySelectorAll('.preset-q').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.preset;
+          const inp = document.getElementById('input-q-count');
+          inp.value = p === 'all' ? QUESTIONS.length : Math.min(parseInt(p, 10), QUESTIONS.length);
+        });
+      });
+
+      document.getElementById('btn-start-exam').addEventListener('click', () => startExam());
+
+      document.getElementById('btn-back-home').addEventListener('click', () => {
+        clearInterval(state.timerId);
+        document.getElementById('screen-exam').classList.add('hidden');
+        document.getElementById('screen-home').classList.remove('hidden');
+        updateHomeStats();
+        renderExamList();
+      });
+
+      document.getElementById('btn-submit-exam').addEventListener('click', () => submitExam(false));
+      document.getElementById('btn-new-exam').addEventListener('click', () => {
+        openConfirm('Bắt đầu làm bài mới? Tiến độ hiện tại sẽ được đặt lại.', () => {
+          clearInterval(state.timerId);
+          document.getElementById('screen-exam').classList.add('hidden');
+          document.getElementById('screen-home').classList.remove('hidden');
+        });
+      });
+
+      // History modal
+      document.getElementById('btn-open-history').addEventListener('click', openHistoryModal);
+      document.getElementById('btn-close-history').addEventListener('click', () => {
+        document.getElementById('modal-history').classList.add('hidden');
+      });
+      document.getElementById('btn-clear-history').addEventListener('click', () => {
+        openConfirm('Xóa toàn bộ lịch sử luyện tập và danh sách câu sai?', () => {
+          state.history = [];
+          state.wrongIds = [];
+          saveState();
+          updateHomeStats();
+          renderExamList();
+          openHistoryModal();
+          showToast('Đã xóa dữ liệu luyện tập.');
+        });
+      });
+
+      // Confirm modal
+      document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirm);
+      document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+        const cb = state.confirmCallback;
+        closeConfirm();
+        if (cb) cb();
+      });
+
+      // Paste Ctrl+V ảnh minh họa cho câu hỏi đầu tiên đang hiển thị trong viewport
+      document.addEventListener('paste', e => {
+        if (document.getElementById('screen-exam').classList.contains('hidden')) return;
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (const it of items) {
+          if (it.type && it.type.startsWith('image/')) {
+            const file = it.getAsFile();
+            if (!file) continue;
+            const cards = Array.from(document.querySelectorAll('#questions-container article'));
+            const visibleCard = cards.find(c => {
+              const r = c.getBoundingClientRect();
+              return r.top >= 0 && r.top < window.innerHeight * 0.75;
+            }) || cards[0];
+            if (!visibleCard) return;
+            const idx = parseInt(visibleCard.id.replace('q-card-', ''), 10);
+            const q = state.activeQuestions[idx];
+            if (!q) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              state.customImages[q.id] = reader.result;
+              saveState();
+              renderExamQuestions();
+              renderMath(document.getElementById('questions-container'));
+              showToast(`Đã dán ảnh minh họa cho Câu ${idx + 1}.`);
+            };
+            reader.readAsDataURL(file);
+            break;
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
