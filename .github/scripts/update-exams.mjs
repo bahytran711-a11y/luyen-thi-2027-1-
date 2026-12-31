@@ -1,9 +1,25 @@
 import fs from "fs";
+import path from "path";
 
-const files = fs
-  .readdirSync(".")
-  .filter((f) => f.endsWith(".html") && f.toLowerCase() !== "index.html")
-  .sort((a, b) => a.localeCompare(b, "vi"));
+const ignoredDirs = new Set([".git", "node_modules", ".github"]);
+
+function walkHtmlFiles(dir, baseDir = "") {
+  let results = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (ignoredDirs.has(entry.name)) continue;
+    const fullPath = path.join(dir, entry.name);
+    const relPath = baseDir ? `${baseDir}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      results = results.concat(walkHtmlFiles(fullPath, relPath));
+    } else if (entry.name.toLowerCase().endsWith(".html") && entry.name.toLowerCase() !== "index.html") {
+      results.push(relPath);
+    }
+  }
+  return results;
+}
+
+const files = walkHtmlFiles(".").sort((a, b) => a.localeCompare(b, "vi"));
+console.log("Các file .html tìm thấy:", files);
 
 const subjectMap = {
   toan: "Toán",
@@ -15,10 +31,10 @@ const subjectMap = {
 };
 
 const exams = files.map((file, idx) => {
-  const base = file.replace(/\.html$/i, "");
-  const firstToken = (base.split(/[-_]+/).filter(Boolean)[0] || "").toLowerCase();
+  const fileNameOnly = path.basename(file, path.extname(file));
+  const firstToken = (fileNameOnly.split(/[-_\s]+/).filter(Boolean)[0] || "").toLowerCase();
   const subject = subjectMap[firstToken] || "Khác";
-  const title = base
+  const title = fileNameOnly
     .replace(/[-_]+/g, " ")
     .replace(/\s+/g, " ")
     .trim()
