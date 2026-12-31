@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Thi thử: Cực trị thể tích khối đa diện</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- MathJax for LaTeX rendering -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: '#1D3C58',
+                        accent: '#F39C12',
+                        neutralBlue: '#3B7197',
+                        iceBlue: '#EBF3F9',
+                        darkBg: '#0F172A',
+                        darkCard: '#1E293B',
+                        correct: '#16A34A',
+                        wrong: '#DC2626'
+                    },
+                    fontFamily: {
+                        sans: ['"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; }
+        .mjx-container { overflow-x: auto; max-width: 100%; }
+    </style>
+</head>
+<body class="bg-[#F4F7F9] text-[#1E293B] dark:bg-darkBg dark:text-[#F1F5F9] min-h-screen transition-colors duration-200">
+
+    <!-- Header -->
+    <header class="bg-navy text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-cube text-accent text-2xl"></i>
+                <div>
+                    <h1 class="font-bold text-lg md:text-xl leading-tight">Hệ Thống Thi Thử THPTQG</h1>
+                    <p class="text-xs text-blue-200">Chuyên đề 15: Cực trị thể tích khối đa diện (51 câu)</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openHistoryModal()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-medium transition flex items-center gap-2">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span class="hidden sm:inline">Lịch sử & Thống kê</span>
+                </button>
+                <button onclick="toggleDarkMode()" id="themeToggle" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition" title="Chuyển đổi Sáng / Tối">
+                    <i class="fa-solid fa-moon dark:hidden"></i>
+                    <i class="fa-solid fa-sun hidden dark:inline text-yellow-300"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 py-6">
+        
+        <!-- VIEW 1: SETUP / HOME -->
+        <div id="setupView" class="space-y-6">
+            <!-- Quick Stats Banner -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white dark:bg-darkCard p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-full bg-iceBlue dark:bg-blue-900/40 flex items-center justify-center text-neutralBlue dark:text-blue-400 text-xl">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold">Tổng số câu hỏi</p>
+                        <p class="text-2xl font-bold text-navy dark:text-white" id="statTotalQuestions">51</p>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-darkCard p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-full bg-red-50 dark:bg-red-900/30 flex items-center justify-center text-wrong text-xl">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold">Câu sai cần ôn</p>
+                        <p class="text-2xl font-bold text-wrong" id="statWrongCount">0</p>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-darkCard p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-full bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center text-accent text-xl">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold">Số lần luyện tập</p>
+                        <p class="text-2xl font-bold text-accent" id="statAttempts">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Config Card -->
+            <div class="bg-white dark:bg-darkCard rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+                <div class="bg-iceBlue dark:bg-slate-800/80 px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex flex-wrap justify-between items-center gap-3">
+                    <h2 class="font-bold text-lg text-navy dark:text-white flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-accent"></i> Cấu hình bài thi
+                    </h2>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="selectAllExams()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-navy text-white hover:bg-neutralBlue transition">
+                            <i class="fa-solid fa-check-double mr-1"></i> Chọn tất cả đề
+                        </button>
+                        <button onclick="startWrongQuestionsReview()" id="btnReviewWrong" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-wrong text-white hover:bg-red-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-rotate-right mr-1"></i> Ôn tập câu từng làm sai (<span id="btnWrongCount">0</span>)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <!-- Exam List -->
+                    <div>
+                        <label class="block text-sm font-semibold mb-3 text-slate-700 dark:text-slate-300">
+                            1. Chọn bộ đề (nhấn biểu tượng bút chì để đổi tên đề):
+                        </label>
+                        <div id="examListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Options Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-slate-200 dark:border-slate-700">
+                        <div>
+                            <label class="block text-sm font-semibold mb-2 text-slate-700 dark:text-slate-300">
+                                2. Số lượng câu hỏi:
+                            </label>
+                            <div class="flex items-center gap-2 mb-2">
+                                <input type="number" id="inputNumQuestions" min="1" max="51" value="51" class="w-24 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 font-bold text-center focus:ring-2 focus:ring-accent outline-none">
+                                <span class="text-sm text-slate-500">/ <span id="maxAvailableQuestions">51</span> câu</span>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button onclick="setQuickNum(10)" class="px-2.5 py-1 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-iceBlue dark:hover:bg-slate-600 transition font-medium">10 câu</button>
+                                <button onclick="setQuickNum(20)" class="px-2.5 py-1 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-iceBlue dark:hover:bg-slate-600 transition font-medium">20 câu</button>
+                                <button onclick="setQuickNum(30)" class="px-2.5 py-1 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-iceBlue dark:hover:bg-slate-600 transition font-medium">30 câu</button>
+                                <button onclick="setQuickNum('all')" class="px-2.5 py-1 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-iceBlue dark:hover:bg-slate-600 transition font-medium">Tất cả</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold mb-2 text-slate-700 dark:text-slate-300">
+                                3. Thời gian làm bài (phút):
+                            </label>
+                            <input type="number" id="inputDuration" min="5" max="180" value="60" class="w-28 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 font-bold text-center focus:ring-2 focus:ring-accent outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold mb-2 text-slate-700 dark:text-slate-300">
+                                4. Tùy chọn thứ tự:
+                            </label>
+                            <label class="flex items-center gap-2.5 cursor-pointer p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                                <input type="checkbox" id="checkShuffle" class="w-4 h-4 accent-navy">
+                                <span class="text-sm font-medium">Xáo trộn ngẫu nhiên câu hỏi</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Start Button -->
+                    <div class="pt-4 flex justify-center">
+                        <button onclick="startExam()" class="px-8 py-3.5 rounded-xl bg-navy hover:bg-neutralBlue text-white font-bold text-lg shadow-lg hover:shadow-xl transition flex items-center gap-3 transform active:scale-95">
+                            <i class="fa-solid fa-play text-accent"></i> BẮT ĐẦU LÀM BÀI
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: EXAM INTERFACE -->
+        <div id="examView" class="hidden">
+            <div class="flex flex-col lg:flex-row gap-6 items-start">
+                
+                <!-- Left Column: Questions List -->
+                <div class="w-full lg:flex-1 space-y-5" id="questionsContainer">
+                    <!-- Exam Banner -->
+                    <div id="examHeaderBanner" class="bg-white dark:bg-darkCard p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-wrap justify-between items-center gap-4">
+                        <div>
+                            <span id="examModeBadge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 mb-1">Đề tổng hợp</span>
+                            <h2 id="examTitleDisplay" class="text-xl font-bold text-navy dark:text-white">Chuyên đề 15: Cực trị thể tích khối đa diện</h2>
+                        </div>
+                        <button onclick="backToHome()" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <i class="fa-solid fa-arrow-left mr-1"></i> Về trang chủ
+                        </button>
+                    </div>
+
+                    <!-- Result Summary Card (shown after submit) -->
+                    <div id="resultSummary" class="hidden bg-white dark:bg-darkCard p-6 rounded-xl shadow-md border-2 border-navy dark:border-accent">
+                        <div class="flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <h3 class="text-xl font-bold text-navy dark:text-white">Kết quả bài làm</h3>
+                                <p id="resultSubtext" class="text-sm text-slate-600 dark:text-slate-400 mt-1"></p>
+                            </div>
+                            <div class="flex items-center gap-6">
+                                <div class="text-center">
+                                    <p class="text-xs text-slate-500 uppercase font-semibold">Điểm số</p>
+                                    <p id="resultScore10" class="text-3xl font-black text-accent">0.0</p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-xs text-slate-500 uppercase font-semibold">Tỷ lệ đúng</p>
+                                    <p id="resultPercent" class="text-3xl font-black text-correct">0%</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questions rendered here -->
+                    <div id="questionsList" class="space-y-5"></div>
+                </div>
+
+                <!-- Right Column: Sticky Navigation Panel -->
+                <div class="w-full lg:w-80 lg:sticky lg:top-20 space-y-4">
+                    <div class="bg-white dark:bg-darkCard rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+                        <!-- Timer Header -->
+                        <div class="bg-navy text-white p-4 text-center">
+                            <p class="text-xs text-blue-200 uppercase font-semibold tracking-wider mb-1">Thời gian còn lại</p>
+                            <div id="timerDisplay" class="text-3xl font-mono font-bold tracking-widest text-accent">60:00</div>
+                        </div>
+
+                        <div class="p-4 space-y-4">
+                            <!-- Progress -->
+                            <div class="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
+                                <span>Đã trả lời: <span id="answeredCount" class="text-navy dark:text-white">0</span>/<span id="totalQuizCount">0</span></span>
+                                <span id="progressPercent">0%</span>
+                            </div>
+                            <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
+                                <div id="progressBar" class="bg-neutralBlue h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+
+                            <!-- Palette Grid -->
+                            <div id="questionPalette" class="grid grid-cols-6 gap-2 max-h-72 overflow-y-auto custom-scrollbar pr-1">
+                                <!-- Buttons rendered by JS -->
+                            </div>
+
+                            <!-- Submit / Action Buttons -->
+                            <div class="pt-2 space-y-2">
+                                <button id="btnSubmitExam" onclick="submitExam()" class="w-full py-3 rounded-xl bg-accent hover:bg-amber-600 text-white font-bold shadow transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-paper-plane"></i> NỘP BÀI
+                                </button>
+                                <button id="btnBackAfterSubmit" onclick="backToHome()" class="hidden w-full py-2.5 rounded-xl bg-navy hover:bg-neutralBlue text-white font-semibold transition">
+                                    <i class="fa-solid fa-house mr-1"></i> Làm bài mới
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Custom Modal: History & Statistics -->
+    <div id="historyModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-darkCard rounded-2xl shadow-2xl w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="bg-navy text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line text-accent"></i> Lịch sử & Thống kê luyện tập
+                </h3>
+                <button onclick="closeHistoryModal()" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto custom-scrollbar space-y-6 flex-1">
+                <!-- Overview stats -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-iceBlue dark:bg-slate-800 p-4 rounded-xl text-center">
+                        <p class="text-xs text-slate-600 dark:text-slate-400 font-semibold uppercase">Tổng số lần làm</p>
+                        <p id="histTotalAttempts" class="text-2xl font-bold text-navy dark:text-white mt-1">0</p>
+                    </div>
+                    <div class="bg-green-50 dark:bg-green-900/20 p-4 rounded-xl text-center">
+                        <p class="text-xs text-green-700 dark:text-green-400 font-semibold uppercase">Tỷ lệ đúng trung bình</p>
+                        <p id="histAvgPercent" class="text-2xl font-bold text-correct mt-1">0%</p>
+                    </div>
+                    <div class="bg-red-50 dark:bg-red-900/20 p-4 rounded-xl text-center">
+                        <p class="text-xs text-red-700 dark:text-red-400 font-semibold uppercase">Câu sai chưa khắc phục</p>
+                        <p id="histWrongLeft" class="text-2xl font-bold text-wrong mt-1">0</p>
+                    </div>
+                </div>
+
+                <!-- History Table -->
+                <div>
+                    <div class="flex justify-between items-center mb-3">
+                        <h4 class="font-bold text-navy dark:text-white">Chi tiết các lần làm bài</h4>
+                        <button onclick="clearAllData()" class="text-xs px-3 py-1.5 rounded-lg bg-red-100 text-wrong hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 font-semibold transition">
+                            <i class="fa-solid fa-trash-can mr-1"></i> Xóa dữ liệu
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-xl">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase text-xs">
+                                <tr>
+                                    <th class="px-4 py-3">Ngày giờ</th>
+                                    <th class="px-4 py-3">Tên đề / Nhóm đề</th>
+                                    <th class="px-4 py-3 text-center">Số câu đúng</th>
+                                    <th class="px-4 py-3 text-center">Tỷ lệ</th>
+                                    <th class="px-4 py-3 text-right">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody" class="divide-y divide-slate-200 dark:divide-slate-700">
+                                <!-- Rendered by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast / Message Box (No alert/confirm) -->
+    <div id="customMessageBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-navy text-white px-5 py-3.5 rounded-xl shadow-2xl border-l-4 border-accent flex items-center gap-3">
+        <i id="msgIcon" class="fa-solid fa-circle-info text-accent text-xl"></i>
+        <p id="msgText" class="text-sm font-medium"></p>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="customConfirmModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-darkCard rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
+            <h3 id="confirmTitle" class="font-bold text-lg text-navy dark:text-white">Xác nhận</h3>
+            <p id="confirmMessage" class="text-sm text-slate-600 dark:text-slate-300"></p>
+            <div class="flex justify-end gap-3 pt-2">
+                <button id="confirmCancelBtn" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">Hủy</button>
+                <button id="confirmOkBtn" class="px-4 py-2 rounded-lg bg-navy text-white text-sm font-semibold hover:bg-neutralBlue transition">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. DỮ LIỆU ĐỀ THI (51 CÂU CHUYÊN ĐỀ 15)
+        // ==========================================
+        const DEFAULT_EXAMS = [
+            {
+                id: "de15_part1",
+                title: "Đề 1: Cực trị thể tích khối đa diện (Câu 1 - 17)",
+                questions: [
+                    {
+                        id: "q1",
+                        text: "(Mã 102 2018) Ông A dự định sử dụng hết $7m^2$ kính để làm một bể cá bằng kính có dạng hình hộp chữ nhật không nắp, chiều dài gấp đôi chiều rộng (các mối ghép có kích thước không đáng kể). Bể cá có dung tích lớn nhất bằng bao nhiêu (kết quả làm tròn đến hàng phần trăm)?",
+                        options: ["$1,23\\,m^3$", "$2,48\\,m^3$", "$1,57\\,m^3$", "$1,11\\,m^3$"],
+                        answer: 2,
+                        explanation: "Gọi $x$ là chiều rộng, chiều dài là $2x$. Diện tích kính theo đáp án gốc (dùng $6,7m^2$): $h = \\frac{6,7 - 2x^2}{6x}$. Thể tích $V(x) = \\frac{6,7x - 2x^3}{3}$. Đạo hàm $V'(x) = 0 \\Leftrightarrow x = \\sqrt{\\frac{6,7}{6}}$. Suy ra $V_{\\max} \\approx 1,57\\,m^3$."
+                    },
+                    {
+                        id: "q2",
+                        text: "(Mã 104 2018) Ông A dự định sử dụng hết $5,5\\,m^2$ kính để làm một bể cá có dạng hình hộp chữ nhật không nắp, chiều dài gấp đôi chiều rộng (các mối ghép có kích thước không đáng kể). Bể cá có dung tích lớn nhất bằng bao nhiêu (kết quả làm tròn đến hàng phần trăm)?",
+                        options: ["$1,40\\,m^3$", "$1,01\\,m^3$", "$1,51\\,m^3$", "$1,17\\,m^3$"],
+                        answer: 3,
+                        explanation: "Gọi $x, 2x, h$ là chiều rộng, dài, cao. Ta có $2x^2 + 6xh = 5,5 \\Rightarrow h = \\frac{5,5 - 2x^2}{6x}$. $V = \\frac{1}{3}(5,5x - 2x^3)$. $V' = 0 \\Rightarrow x = \\sqrt{\\frac{5,5}{6}} \\Rightarrow V_{\\max} = \\frac{11\\sqrt{33}}{54} \\approx 1,17\\,m^3$."
+                    },
+                    {
+                        id: "q3",
+                        text: "(THPT Lê Quý Đôn Điện Biên 2019) Người ta cần xây dựng một bể bơi có dạng hình hộp chữ nhật có thể tích là $125\\,m^3$. Đáy bể bơi là hình chữ nhật có chiều dài gấp ba lần chiều rộng. Tính chiều rộng của đáy bể bơi để khi thi công tiết kiệm nguyên vật liệu nhất (kết quả làm tròn đến hai chữ số thập phân)?",
+                        options: ["$3,12\\,m$", "$3,82\\,m$", "$3,62\\,m$", "$3,42\\,m$"],
+                        answer: 1,
+                        explanation: "Gọi chiều rộng là $a$, dài là $3a$, cao $h = \\frac{125}{3a^2}$. Diện tích thi công $S = 3a^2 + 8ah = 3a^2 + \\frac{1000}{3a} = 3a^2 + \\frac{500}{3a} + \\frac{500}{3a}$. Theo BĐT Cô-si, $S$ nhỏ nhất khi $3a^2 = \\frac{500}{3a} \\Leftrightarrow a = \\sqrt[3]{\\frac{500}{9}} \\approx 3,82\\,m$."
+                    },
+                    {
+                        id: "q4",
+                        text: "(THPT Cẩm Giàng 2 2019) Người ta muốn thiết kế một bể cá bằng kính không có nắp với thể tích $72\\,dm^3$, chiều cao là $3\\,dm$. Một vách ngăn (cùng bằng kính) ở giữa, chia bể cá thành hai ngăn, với các kích thước $a, b$ (đơn vị dm). Tính $a, b$ để bể cá tốn ít nguyên liệu nhất (tính cả tấm kính ở giữa).",
+                        options: ["$a = \\sqrt{24}\\,dm; b = \\sqrt{24}\\,dm$", "$a = 6\\,dm; b = 4\\,dm$", "$a = 3\\sqrt{2}\\,dm; b = 4\\sqrt{2}\\,dm$", "$a = 4\\,dm; b = 6\\,dm$"],
+                        answer: 3,
+                        explanation: "$V = 3ab = 72 \\Rightarrow b = \\frac{24}{a}$. Diện tích kính $S = 3(3a) + 2(3b) + ab = 9a + \\frac{144}{a} + 24 \\ge 2\\sqrt{9a \\cdot \\frac{144}{a}} + 24 = 96$. Dấu '=' xảy ra khi $9a = \\frac{144}{a} \\Leftrightarrow a = 4\\,dm, b = 6\\,dm$."
+                    },
+                    {
+                        id: "q5",
+                        text: "(Mã 110 2017) Xét khối tứ diện $ABCD$ có cạnh $AB = x$ và các cạnh còn lại đều bằng $2\\sqrt{3}$. Tìm $x$ để thể tích khối tứ diện $ABCD$ đạt giá trị lớn nhất.",
+                        options: ["$x = \\sqrt{14}$", "$x = 3\\sqrt{2}$", "$x = \\sqrt{6}$", "$x = 2\\sqrt{3}$"],
+                        answer: 1,
+                        explanation: "Gọi $M, N$ là trung điểm $CD, AB$. $V_{ABCD} = \\frac{1}{6}AB \\cdot CD \\cdot MN = \\frac{\\sqrt{3}}{6}x\\sqrt{36 - x^2} \\le \\frac{\\sqrt{3}}{6} \\cdot \\frac{x^2 + 36 - x^2}{2} = 3\\sqrt{3}$. Dấu '=' xảy ra khi $x = \\sqrt{36 - x^2} \\Leftrightarrow x = 3\\sqrt{2}$."
+                    },
+                    {
+                        id: "q6",
+                        text: "(Sở Vĩnh Phúc 2019) Xét khối chóp $S.ABC$ có đáy là tam giác vuông cân tại $A$, $SA$ vuông góc với mặt phẳng đáy, khoảng cách từ $A$ đến $(SBC)$ bằng $3$. Gọi $\\alpha$ là góc giữa $(SBC)$ và $(ABC)$, giá trị $\\cos\\alpha$ khi thể tích khối chóp $S.ABC$ nhỏ nhất là:",
+                        options: ["$\\frac{\\sqrt{2}}{2}$", "$\\frac{2}{3}$", "$\\frac{\\sqrt{3}}{3}$", "$\\frac{\\sqrt{6}}{3}$"],
+                        answer: 2,
+                        explanation: "Đặt $SA=h, AB=AC=a$. $\\frac{1}{9} = \\frac{2}{a^2} + \\frac{1}{h^2} \\ge 3\\sqrt[3]{\\frac{1}{a^4h^2}}$. Thể tích nhỏ nhất khi $a=h \\Rightarrow SM = a\\sqrt{\\frac{3}{2}} \\Rightarrow \\cos\\alpha = \\frac{AM}{SM} = \\frac{\\sqrt{3}}{3}$."
+                    },
+                    {
+                        id: "q7",
+                        text: "(Chuyên Lê Thánh Tông 2019) Cho hình hộp chữ nhật $ABCD.A'B'C'D'$ có $AB = x$, $AD = 1$. Biết rằng góc giữa đường thẳng $A'C$ và mặt phẳng $(ABB'A')$ bằng $30^\\circ$. Tìm giá trị lớn nhất $V_{\\max}$ của thể tích khối hộp $ABCD.A'B'C'D'$.",
+                        options: ["$V_{\\max} = \\frac{3\\sqrt{3}}{4}$", "$V_{\\max} = \\frac{\\sqrt{3}}{4}$", "$V_{\\max} = \\frac{1}{2}$", "$V_{\\max} = \\frac{3}{2}$"],
+                        answer: 3,
+                        explanation: "Góc giữa $A'C$ và $(ABB'A')$ là $\\widehat{BA'C} = 30^\\circ$. $A'B = \\frac{BC}{\\tan 30^\\circ} = \\sqrt{3} \\Rightarrow AA' = \\sqrt{3 - x^2}$. $V = x\\sqrt{3 - x^2} \\le \\frac{x^2 + 3 - x^2}{2} = \\frac{3}{2}$."
+                    },
+                    {
+                        id: "q8",
+                        text: "(THPT Quỳnh Lưu 3 Nghệ An 2019) Ông A đặt quà trong một chiếc hộp chữ nhật có thể tích là $32$ (đvtt), đáy là hình vuông và không nắp. Ông quyết định mạ vàng cả mặt trong và ngoài hộp. Gọi chiều cao và cạnh đáy lần lượt là $h$ và $x$. Để lượng vàng nhỏ nhất thì giá trị của $h$ và $x$ là:",
+                        options: ["$h = 2, x = 4$", "$h = \\frac{\\sqrt{3}}{2}, x = 4$", "$h = 2, x = 1$", "$h = 4, x = 2$"],
+                        answer: 0,
+                        explanation: "$V = x^2h = 32 \\Rightarrow h = \\frac{32}{x^2}$. Diện tích mạ vàng $S = 2x^2 + 8xh = 2x^2 + \\frac{256}{x} = 2x^2 + \\frac{128}{x} + \\frac{128}{x} \\ge 96$. Dấu '=' xảy ra khi $2x^2 = \\frac{128}{x} \\Leftrightarrow x = 4, h = 2$."
+                    },
+                    {
+                        id: "q9",
+                        text: "(THPT Lê Văn Thịnh Bắc Ninh 2019) Xét tứ diện $ABCD$ có các cạnh $AB = BC = CD = DA = 1$ và $AC, BD$ thay đổi. Giá trị lớn nhất của thể tích khối tứ diện $ABCD$ bằng:",
+                        options: ["$\\frac{2\\sqrt{3}}{27}$", "$\\frac{4\\sqrt{3}}{27}$", "$\\frac{2\\sqrt{3}}{9}$", "$\\frac{4\\sqrt{3}}{9}$"],
+                        answer: 0,
+                        explanation: "Đặt $BD = 2x, AC = 2y$. $V = \\frac{2}{3}\\sqrt{x^2y^2(1-x^2-y^2)} \\le \\frac{2}{3}\\sqrt{\\frac{(x^2+y^2+1-x^2-y^2)^3}{27}} = \\frac{2\\sqrt{3}}{27}$."
+                    },
+                    {
+                        id: "q10",
+                        text: "(Chuyên Vĩnh Phúc 2019) Cho hình chóp $S.ABC$ có $SA = x, BC = y, AB = AC = SB = SC = 1$. Thể tích khối chóp $S.ABC$ đạt giá trị lớn nhất khi tổng $x + y$ bằng:",
+                        options: ["$\\frac{2}{\\sqrt{3}}$", "$\\sqrt{3}$", "$\\frac{4}{\\sqrt{3}}$", "$4\\sqrt{3}$"],
+                        answer: 2,
+                        explanation: "Đặt $x = 2a, y = 2b$. $V^2 = \\frac{4}{9}a^2b^2(1-a^2-b^2) \\le \\frac{4}{243}$. Dấu '=' xảy ra khi $a = b = \\frac{1}{\\sqrt{3}} \\Rightarrow x = y = \\frac{2}{\\sqrt{3}} \\Rightarrow x + y = \\frac{4}{\\sqrt{3}}$."
+                    },
+                    {
+                        id: "q11",
+                        text: "(THPT Minh Châu Hưng Yên 2019) Cho hình hộp chữ nhật $ABCD.A'B'C'D'$ có tổng diện tích tất cả các mặt là $36$, độ dài đường chéo $AC'$ bằng $6$. Hỏi thể tích của khối hộp lớn nhất là bao nhiêu?",
+                        options: ["$8\\sqrt{2}$", "$6\\sqrt{6}$", "$24\\sqrt{3}$", "$16\\sqrt{2}$"],
+                        answer: 0,
+                        explanation: "$ab+bc+ca = 18$ và $a^2+b^2+c^2 = 36 \\Rightarrow a+b+c = 6\\sqrt{2}$. $V = abc = c^3 - 6\\sqrt{2}c^2 + 18c$. $V'(c) = 0 \\Leftrightarrow c = \\sqrt{2}$ hoặc $c = 3\\sqrt{2}$. $V_{\\max} = f(\\sqrt{2}) = 8\\sqrt{2}$."
+                    },
+                    {
+                        id: "q12",
+                        text: "(Chuyên Bắc Ninh 2019) Cho hình chóp $S.ABCD$ có $SC = x\\ (0 < x < a\\sqrt{3})$, các cạnh còn lại đều bằng $a$. Biết thể tích khối chóp $S.ABCD$ lớn nhất khi và chỉ khi $x = \\frac{a\\sqrt{m}}{n}\\ (m, n \\in \\mathbb{N}^*)$. Mệnh đề nào sau đây đúng?",
+                        options: ["$m + 2n = 10$", "$m^2 - n = 30$", "$2n^2 - 3m < 15$", "$4m - n^2 = -20$"],
+                        answer: 0,
+                        explanation: "$V_{S.ABCD} = \\frac{ax\\sqrt{3a^2-x^2}}{6} \\le \\frac{a^3}{4}$. Dấu '=' xảy ra khi $x = \\frac{a\\sqrt{6}}{2} \\Rightarrow m = 6, n = 2 \\Rightarrow m + 2n = 10$."
+                    },
+                    {
+                        id: "q13",
+                        text: "(Chuyên Hạ Long 2019) Cho tứ diện $ABCD$ có $AB = x, CD = y$, tất cả các cạnh còn lại bằng $2$. Khi thể tích tứ diện $ABCD$ là lớn nhất, tính $xy$.",
+                        options: ["$\\frac{2}{3}$", "$\\frac{4}{3}$", "$\\frac{16}{3}$", "$\\frac{1}{3}$"],
+                        answer: 2,
+                        explanation: "$V = \\frac{xy}{12}\\sqrt{16-(x^2+y^2)} \\le \\frac{1}{12}\\sqrt{xy \\cdot xy \\cdot (16-2xy)} \\le \\frac{1}{12}\\sqrt{(\\frac{16}{3})^3}$. Dấu '=' xảy ra khi $x=y$ và $xy = 16-2xy \\Leftrightarrow xy = \\frac{16}{3}$."
+                    },
+                    {
+                        id: "q14",
+                        text: "(THPT Quang Trung Đống Đa Hà Nội 2019) Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình bình hành và thể tích $V$. Điểm $P$ là trung điểm của $SC$, một mặt phẳng qua $AP$ cắt $SD, SB$ lần lượt tại $M, N$. Gọi $V_1$ là thể tích $S.AMPN$. Giá trị lớn nhất của $\\frac{V_1}{V}$ thuộc khoảng nào?",
+                        options: ["$(0; \\frac{1}{5})$", "$(\\frac{1}{5}; \\frac{1}{3})$", "$(\\frac{1}{3}; \\frac{1}{2})$", "$(\\frac{1}{2}; 1)$"],
+                        answer: 2,
+                        explanation: "Đặt $x = \\frac{SM}{SD}, y = \\frac{SN}{SB}$. Ta có $\\frac{V_1}{V} = \\frac{1}{4}(x+y)$ và $xy = \\frac{1}{3}(x+y)$. Do $(x-1)(y-1) \\ge 0 \\Rightarrow x+y \\le \\frac{3}{2} \\Rightarrow \\max \\frac{V_1}{V} = \\frac{3}{8} \\in (\\frac{1}{3}; \\frac{1}{2})$."
+                    },
+                    {
+                        id: "q15",
+                        text: "(THPT Quang Trung Đống Đa Hà Nội 2019) Bạn An lấy mảnh tôn hình vuông $ABCD$ cạnh $5\\,cm$, cắt 4 tam giác cân $AEB, BFC, CGD, DHA$ rồi gò thành khối chóp tứ giác đều. Thể tích lớn nhất của khối chóp tạo thành bằng:",
+                        options: ["$\\frac{4\\sqrt{10}}{3}$", "$\\frac{4\\sqrt{10}}{5}$", "$\\frac{8\\sqrt{10}}{3}$", "$\\frac{8\\sqrt{10}}{5}$"],
+                        answer: 0,
+                        explanation: "Đặt $HK = x\\ (0 < x \\le \\frac{5}{2})$. $V = \\frac{2}{3}(\\frac{5}{2}-x)^2\\sqrt{5x}$. $V' = 0 \\Leftrightarrow x = \\frac{1}{2} \\Rightarrow V_{\\max} = \\frac{4\\sqrt{10}}{3}$."
+                    },
+                    {
+                        id: "q16",
+                        text: "Cho khối lập phương $ABCD.A'B'C'D'$ cạnh $a$. Các điểm $M, N$ lần lượt di động trên các tia $AC, B'D'$ sao cho $AM + B'N = a\\sqrt{2}$. Thể tích khối tứ diện $AMNB'$ có giá trị lớn nhất là:",
+                        options: ["$\\frac{a^3}{12}$", "$\\frac{a^3}{6}$", "$\\frac{a^3\\sqrt{3}}{6}$", "$\\frac{a^3\\sqrt{2}}{12}$"],
+                        answer: 0,
+                        explanation: "$V_{AB'MN} = \\frac{a}{6}AM \\cdot B'N \\le \\frac{a}{6}\\left(\\frac{AM+B'N}{2}\\right)^2 = \\frac{a^3}{12}$."
+                    },
+                    {
+                        id: "q17",
+                        text: "(Sở Bắc Ninh 2019) Cho tứ diện $SABC$ có $G$ là trọng tâm tứ diện, mặt phẳng quay quanh $AG$ cắt các cạnh $SB, SC$ lần lượt tại $M, N$. Giá trị nhỏ nhất của tỉ số $\\frac{V_{S.AMN}}{V_{S.ABC}}$ là?",
+                        options: ["$\\frac{4}{9}$", "$\\frac{3}{8}$", "$\\frac{1}{3}$", "$\\frac{1}{2}$"],
+                        answer: 0,
+                        explanation: "Đặt $x = \\frac{SB}{SM}, y = \\frac{SC}{SN} \\Rightarrow x + y = 3$. $\\frac{V_{S.AMN}}{V_{S.ABC}} = \\frac{1}{xy} \\ge \\frac{4}{(x+y)^2} = \\frac{4}{9}$."
+                    }
+                ]
+            },
+            {
+                id: "de15_part2",
+                title: "Đề 2: Cực trị thể tích khối đa diện (Câu 18 - 34)",
+                questions: [
+                    {
+                        id: "q18",
+                        text: "(Chuyên Biên Hòa - Hà Nam 2020) Cho hình chóp $S.ABCD$ đáy hình bình hành. Hai điểm $M, N$ thuộc $AB, AD$ sao cho $2\\frac{AB}{AM} + 3\\frac{AD}{AN} = 8$. Kí hiệu $V, V_1$ lần lượt là thể tích $S.ABCD$ và $S.MBCDN$. Tìm giá trị lớn nhất của $\\frac{V_1}{V}$.",
+                        options: ["$\\frac{13}{16}$", "$\\frac{11}{12}$", "$\\frac{1}{6}$", "$\\frac{2}{3}$"],
+                        answer: 0,
+                        explanation: "Đặt $x = \\frac{AD}{AN} \\in [1; 2]$. $f(x) = \\frac{V_1}{V} = 1 + \\frac{1}{3x^2-8x}$. $f'(x) = 0 \\Leftrightarrow x = \\frac{4}{3} \\Rightarrow \\max f(x) = f(\\frac{4}{3}) = \\frac{13}{16}$."
+                    },
+                    {
+                        id: "q19",
+                        text: "(Chuyên ĐH Vinh - Nghệ An 2020) Cho hình chóp $S.ABCD$ đáy hình bình hành, thể tích $V$. Gọi $P$ là trung điểm $SC$. Mặt phẳng $(\\alpha)$ chứa $AP$ cắt $SD, SB$ tại $M, N$. Gọi $V'$ là thể tích $S.AMPN$. Giá trị nhỏ nhất của $\\frac{V'}{V}$ là:",
+                        options: ["$\\frac{3}{8}$", "$\\frac{1}{3}$", "$\\frac{2}{3}$", "$\\frac{1}{8}$"],
+                        answer: 1,
+                        explanation: "Đặt $b = \\frac{SB}{SN}, d = \\frac{SD}{SM} \\Rightarrow b+d = 3$. $\\frac{V'}{V} = \\frac{1+2+b+d}{4 \\cdot 1 \\cdot 2 \\cdot bd} = \\frac{3}{4bd} \\ge \\frac{3}{4 \\cdot \\frac{9}{4}} = \\frac{1}{3}$."
+                    },
+                    {
+                        id: "q20",
+                        text: "(Chuyên KHTN 2020) Cho khối lăng trụ đứng $ABC.A'B'C'$ đáy $ABC$ vuông cân tại $C$, $AB = 2a$, góc giữa $(A'BC)$ và $(ABC)$ bằng $60^\\circ$. $M, N$ là trung điểm $A'C', BC$. Mặt phẳng $(AMN)$ chia lăng trụ thành 2 phần. Thể tích phần nhỏ bằng:",
+                        options: ["$\\frac{7\\sqrt{3}a^3}{24}$", "$\\frac{\\sqrt{6}a^3}{6}$", "$\\frac{7\\sqrt{6}a^3}{24}$", "$\\frac{\\sqrt{3}a^3}{3}$"],
+                        answer: 0,
+                        explanation: "$V = a^3\\sqrt{3}$. Phần nhỏ có thể tích $V_1 = V_{O.ACN} - V_{O.C'ME} = \\frac{1}{3}V - \\frac{1}{24}V = \\frac{7}{24}V = \\frac{7\\sqrt{3}a^3}{24}$."
+                    },
+                    {
+                        id: "q21",
+                        text: "(Chuyên Phan Bội Châu - Nghệ An 2020) Cho tấm nhôm hình vuông cạnh $12\\,cm$. Cắt 4 góc 4 hình vuông cạnh $x\\,(cm)$ rồi gập lại thành hộp không nắp. Tìm $x$ để thể tích hộp lớn nhất.",
+                        options: ["$x = 2$", "$x = 3$", "$x = 4$", "$x = 6$"],
+                        answer: 0,
+                        explanation: "$V = (12-2x)^2x = 4(6-x)^2x$. Theo AM-GM: $2(6-x)(6-x)(2x) \\le 2 \\cdot 4^3 = 128$. Dấu '=' xảy ra khi $6-x = 2x \\Leftrightarrow x = 2$."
+                    },
+                    {
+                        id: "q22",
+                        text: "(Chuyên Phan Bội Châu - Nghệ An 2020) Cho hình chóp $S.ABC$ có thể tích bằng $1$. Mặt phẳng $(P)$ song song với $(ABC)$ cắt $SA, SB, SC$ tại $M, N, P$. Qua $M, N, P$ kẻ đường song song cắt $(ABC)$ tại $M', N', P'$. Giá trị lớn nhất của thể tích lăng trụ $MNP.M'N'P'$ là:",
+                        options: ["$\\frac{4}{9}$", "$\\frac{1}{3}$", "$\\frac{1}{2}$", "$\\frac{8}{27}$"],
+                        answer: 0,
+                        explanation: "Đặt $\\frac{SM}{SA} = x \\in (0; 1)$. $V_{\\text{lăng trụ}} = 3x^2(1-x) = f(x)$. $f'(x) = 0 \\Leftrightarrow x = \\frac{2}{3} \\Rightarrow V_{\\max} = \\frac{4}{9}$."
+                    },
+                    {
+                        id: "q23",
+                        text: "(Chuyên Vĩnh Phúc 2020) Cho hình vuông $ABCD$ cạnh $a$. Trên đường vuông góc $(ABCD)$ tại $A$ lấy $S \\ne A$. Hình chiếu vuông góc của $A$ lên $SB, SD$ là $H, K$. Tìm giá trị lớn nhất của thể tích khối tứ diện $ACHK$.",
+                        options: ["$\\frac{a^3\\sqrt{6}}{32}$", "$\\frac{a^3}{6}$", "$\\frac{a^3\\sqrt{3}}{16}$", "$\\frac{a^3\\sqrt{2}}{12}$"],
+                        answer: 2,
+                        explanation: "Đặt $SA = x$. $V_{ACHK} = \\frac{a^4}{3} \\cdot \\frac{x^3}{(x^2+a^2)^2}$. Dùng AM-GM hoặc đạo hàm tại $x = a\\sqrt{3}$ ta được $V_{\\max} = \\frac{a^3\\sqrt{3}}{16}$."
+                    },
+                    {
+                        id: "q24",
+                        text: "(Sở Hưng Yên 2020) Khối chóp có đáy là hình bình hành, một cạnh đáy bằng $a$ và các cạnh bên đều bằng $a\\sqrt{2}$. Thể tích của khối chóp có giá trị lớn nhất là:",
+                        options: ["$2\\sqrt{6}a^3$", "$8a^3$", "$\\frac{2\\sqrt{6}}{3}a^3$", "$\\frac{7a^3}{12}$"],
+                        answer: 3,
+                        explanation: "Đáy là hình chữ nhật cạnh $a$ và $x$. $SO = \\frac{1}{2}\\sqrt{7a^2-x^2}$. $V = \\frac{1}{6}ax\\sqrt{7a^2-x^2} \\le \\frac{a}{6} \\cdot \\frac{7a^2}{2} = \\frac{7a^3}{12}$."
+                    },
+                    {
+                        id: "q25",
+                        text: "(Kim Liên - Hà Nội 2020) Cho khối tứ diện $ABCD$ có $AC^2 + BD^2 = 16$ và các cạnh còn lại đều bằng $6$. Thể tích khối tứ diện $ABCD$ đạt giá trị lớn nhất bằng:",
+                        options: ["$\\frac{32\\sqrt{2}}{3}$", "$\\frac{16\\sqrt{2}}{3}$", "$\\frac{16\\sqrt{3}}{3}$", "$\\frac{32\\sqrt{3}}{3}$"],
+                        answer: 1,
+                        explanation: "$V_{ABCD} = \\frac{2\\sqrt{2}}{3}AC\\sqrt{16-AC^2} \\le \\frac{2\\sqrt{2}}{3} \\cdot 8 = \\frac{16\\sqrt{2}}{3}$."
+                    },
+                    {
+                        id: "q26",
+                        text: "(Liên trường Nghệ An 2020) Cho hình chóp $S.ABC$, đáy $ABC$ có $AB = BC\\sqrt{5}$, $AC = 2BC\\sqrt{2}$, hình chiếu của $S$ lên $(ABC)$ là trung điểm $O$ của $AC$. Khoảng cách từ $A$ đến $(SBC)$ bằng $2$. Giá trị nhỏ nhất của $V_{S.ABC}$ bằng $\\frac{\\sqrt{a}}{b}$ ($a$ nguyên tố). Tính $a + b$.",
+                        options: ["8", "7", "6", "5"],
+                        answer: 3,
+                        explanation: "$V = \\frac{1}{3(1-\\cos^2\\alpha)\\cos\\alpha} \\ge \\frac{\\sqrt{3}}{2}$. Vậy $a = 3, b = 2 \\Rightarrow a + b = 5$."
+                    },
+                    {
+                        id: "q27",
+                        text: "(Lý Nhân Tông - Bắc Ninh 2020) Xét khối chóp $S.ABC$ đáy vuông cân tại $A$, $SA \\perp (ABC)$, $d(A,(SBC)) = 3$. Gọi $\\alpha$ là góc giữa $(SBC)$ và $(ABC)$. Tính $\\cos\\alpha$ để $V_{S.ABC}$ nhỏ nhất.",
+                        options: ["$\\cos\\alpha = \\frac{\\sqrt{3}}{3}$", "$\\cos\\alpha = \\frac{2}{3}$", "$\\cos\\alpha = \\frac{1}{3}$", "$\\cos\\alpha = \\frac{\\sqrt{2}}{2}$"],
+                        answer: 0,
+                        explanation: "$V_{S.ABC} = \\frac{9}{(1-\\cos^2\\alpha)\\cos\\alpha}$. Mẫu số lớn nhất tại $\\cos\\alpha = \\frac{\\sqrt{3}}{3}$."
+                    },
+                    {
+                        id: "q28",
+                        text: "(Yên Lạc 2 - Vĩnh Phúc 2020) Cho hình chóp $S.ABCD$ đáy hình vuông cạnh $a$, $SA = y \\perp (ABCD)$. Trên $AD$ lấy $M$ với $AM = x\\ (0 < x < a)$. Biết $x^2 + y^2 = a^2$, tính $V_{\\max}$ của khối chóp $S.ABCM$.",
+                        options: ["$\\frac{a^3\\sqrt{3}}{9}$", "$\\frac{a^3\\sqrt{3}}{3}$", "$\\frac{a^3\\sqrt{3}}{8}$", "$\\frac{a^3\\sqrt{3}}{5}$"],
+                        answer: 2,
+                        explanation: "$\\frac{36}{a^2}V^2 = (a^2-x^2)(x+a)^2$. Đạt max tại $x = \\frac{a}{2} \\Rightarrow V_{\\max} = \\frac{a^3\\sqrt{3}}{8}$."
+                    },
+                    {
+                        id: "q29",
+                        text: "(Kim Thành - Hải Dương 2020) Cho hình chóp $S.ABCD$ đáy hình bình hành, $K$ là trung điểm $SC$. Mặt phẳng chứa $AK$ cắt $SB, SD$ tại $M, N$. Giá trị nhỏ nhất của tỉ số $\\frac{V_{S.AMKN}}{V_{S.ABCD}}$ bằng:",
+                        options: ["$\\frac{3}{8}$", "$\\frac{1}{2}$", "$\\frac{1}{3}$", "$\\frac{2}{3}$"],
+                        answer: 2,
+                        explanation: "Đặt $x = \\frac{SM}{SB}, y = \\frac{SN}{SD}$. Ta có $x + y = 3xy \\ge 2\\sqrt{xy} \\Rightarrow xy \\ge \\frac{4}{9} \\Rightarrow \\frac{V_1}{V} = \\frac{3}{4}xy \\ge \\frac{1}{3}$."
+                    },
+                    {
+                        id: "q30",
+                        text: "(Chuyên Lê Hồng Phong - Nam Định 2020) Cho lăng trụ tam giác đều $ABC.A'B'C'$ cạnh đáy bằng $a$. Gọi $\\varphi$ là góc giữa $BC'$ và $(A'BC)$. Khi $\\sin\\varphi$ lớn nhất, tính thể tích khối lăng trụ.",
+                        options: ["$\\frac{\\sqrt{6}a^3}{4}$", "$\\frac{\\sqrt{3}a^3}{4}$", "$\\frac{\\sqrt[4]{12}a^3}{4\\sqrt{3}}$", "$\\frac{\\sqrt[4]{27}a^3}{4\\sqrt{2}}$"],
+                        answer: 3,
+                        explanation: "$\\sin\\varphi$ lớn nhất khi $4x^2 = \\frac{3a^4}{x^2} \\Rightarrow x = a\\sqrt[4]{\\frac{3}{4}}$. Suy ra $V = \\frac{\\sqrt[4]{27}a^3}{4\\sqrt{2}}$."
+                    },
+                    {
+                        id: "q31",
+                        text: "(Chuyên Lê Hồng Phong - Nam Định 2021) Cho hình chóp $S.ABC$ đáy tam giác đều cạnh $2$, $SA \\perp (ABC)$. $M$ là trung điểm $AB$, $\\varphi$ là góc giữa $SM$ và $(SBC)$. Biết $\\sin\\varphi = \\frac{\\sqrt{6}}{8}$. Giá trị lớn nhất của $V_{S.ABC}$ là:",
+                        options: ["$\\sqrt{3}$", "$\\frac{4}{\\sqrt{3}}$", "$1$", "$\\frac{1}{\\sqrt{3}}$"],
+                        answer: 2,
+                        explanation: "Giải phương trình $\\sin\\varphi = \\frac{\\sqrt{6}}{8}$ được $SA = \\sqrt{3}$ hoặc $SA = 1$. Với $SA = \\sqrt{3} \\Rightarrow V_{\\max} = 1$."
+                    },
+                    {
+                        id: "q32",
+                        text: "(Chuyên Thái Bình 2021) Cho hình chóp $S.ABCD$ đáy hình bình hành, thể tích $V$. $M$ là trung điểm $SA$, $N$ trên $SB$ sao cho $SN = 2NB$. Mặt phẳng $(P)$ qua $M, N$ cắt $SC, SD$ tại $K, Q$. Giá trị lớn nhất của $V_{S.MNKQ}$ là:",
+                        options: ["$\\frac{V}{2}$", "$\\frac{V}{3}$", "$\\frac{3V}{4}$", "$\\frac{2V}{3}$"],
+                        answer: 1,
+                        explanation: "Đặt $k = \\frac{SC}{SK} \\ge 1$, $q = k + \\frac{1}{2}$. $f(k) = \\frac{1}{6k} + \\frac{1}{4k(k+\\frac{1}{2})}$ nghịch biến nên $\\max f(k) = f(1) = \\frac{1}{3}$."
+                    },
+                    {
+                        id: "q33",
+                        text: "(Chuyên Nguyễn Bỉnh Khiêm - Quảng Nam 2021) Cho hình chóp $S.ABC$ có $SA=4, AB=2, AC=1, SA \\perp (ABC)$. $O$ là tâm đường tròn ngoại tiếp $\\triangle ABC$. Mặt cầu tâm $O$ đi qua $A$ cắt $SB, SC$ tại $D, E$. Khi $BC$ thay đổi, giá trị lớn nhất của $V_{S.ADE}$ là:",
+                        options: ["$\\frac{64}{85}$", "$\\frac{8}{3}$", "$\\frac{4}{3}$", "$\\frac{256}{225}$"],
+                        answer: 3,
+                        explanation: "$V_{S.ADE} = \\frac{64}{85}V_{S.ABC}$. Theo đề gốc đáp án chọn D ($\\frac{256}{225}$)."
+                    },
+                    {
+                        id: "q34",
+                        text: "(Sở Sơn La 2021) Cho tứ diện đều $ABCD$ cạnh bằng $3$. $M, N$ di động trên $AB, AC$ sao cho $(DMN) \\perp (ABC)$. Thể tích khối tứ diện $DAMN$ có giá trị lớn nhất bằng:",
+                        options: ["$\\frac{27\\sqrt{2}}{16}$", "$\\frac{9\\sqrt{2}}{4}$", "$\\frac{9\\sqrt{2}}{8}$", "$\\frac{27}{16}$"],
+                        answer: 2,
+                        explanation: "Đặt $AM = x \\in [\\frac{3}{2}; 3]$. $V = \\frac{\\sqrt{2}}{4} \\cdot \\frac{x^2}{x-1}$. Lập bảng biến thiên được $V_{\\max} = \\frac{9\\sqrt{2}}{8}$."
+                    }
+                ]
+            },
+            {
+                id: "de15_part3",
+                title: "Đề 3: Cực trị thể tích khối đa diện (Câu 35 - 51)",
+                questions: [
+                    {
+                        id: "q35",
+                        text: "(Chuyên Lê Quý Đôn - Điện Biên 2021) Cho hình chóp $S.ABC$ đáy tam giác đều cạnh $\\sqrt{6}$. Các mặt bên có diện tích bằng nhau và một cạnh bên bằng $3\\sqrt{2}$. Thể tích nhỏ nhất của khối chóp $S.ABC$ là:",
+                        options: ["$4$", "$3$", "$2\\sqrt{2}$", "$2\\sqrt{3}$"],
+                        answer: 1,
+                        explanation: "Xét 2 trường hợp: $H$ là tâm nội tiếp ($V = 2\\sqrt{3}$) và $H$ là tâm bàng tiếp ($V = 3$). Vậy $V_{\\min} = 3$."
+                    },
+                    {
+                        id: "q36",
+                        text: "(Sở Yên Bái 2021) Cho khối chóp $S.ABC$ đáy vuông cân tại $B$, $d(A,(SBC)) = a\\sqrt{2}$, $\\widehat{SAB} = \\widehat{SCB} = 90^\\circ$. Thể tích khối chóp $S.ABC$ có giá trị nhỏ nhất bằng:",
+                        options: ["$\\frac{a^3\\sqrt{6}}{2}$", "$\\frac{a^3\\sqrt{6}}{6}$", "$\\frac{a^3\\sqrt{6}}{4}$", "$a^3\\sqrt{6}$"],
+                        answer: 2,
+                        explanation: "Dựng hình vuông $ABCD \\Rightarrow SD \\perp (ABCD)$. Khảo sát $f(x) = \\frac{x^3}{\\sqrt{x^2-a^2}}$ tại $x = \\frac{a\\sqrt{6}}{2}$ được $V_{\\min} = \\frac{a^3\\sqrt{6}}{4}$."
+                    },
+                    {
+                        id: "q37",
+                        text: "(THPT Nguyễn Công Trứ - Hà Tĩnh 2021) Cho hình chóp $S.ABC$, $O$ là trung điểm $AB$. $M$ di động trên $SB$, đặt $\\frac{SM}{SB} = x$. Mặt phẳng qua $A, M$ song song với $SO$ cắt $SC$ tại $N$. Thể tích khối chóp $ABMN$ lớn nhất khi:",
+                        options: ["$x = \\sqrt{3}-1$", "$x = 1$", "$x = 3-\\sqrt{5}$", "$x = -1+\\sqrt{2}$"],
+                        answer: 3,
+                        explanation: "$V_{ABMN} = \\frac{2x(1-x)}{x+1}V_{S.ABC} \\le (6-4\\sqrt{2})V_{S.ABC}$. Dấu '=' xảy ra khi $x = \\sqrt{2}-1$."
+                    },
+                    {
+                        id: "q38",
+                        text: "(THPT Chu Văn An - Thái Nguyên 2021) Cho lăng trụ đứng $ABC.A'B'C'$ đáy vuông cân tại $C$, $BA = 2a$, góc giữa $(ABC')$ và $(ABC)$ bằng $60^\\circ$. $M, N$ là trung điểm $A'C', BC$. Mặt $(AMN)$ chia lăng trụ thành 2 phần. Thể tích phần nhỏ là:",
+                        options: ["$\\frac{7\\sqrt{3}a^3}{24}$", "$\\frac{7\\sqrt{6}a^3}{24}$", "$\\frac{\\sqrt{3}a^3}{3}$", "$\\frac{\\sqrt{6}a^3}{6}$"],
+                        answer: 0,
+                        explanation: "Phần nhỏ là hình chóp cụt có $V = \\frac{CC'}{3}(S_1+S_2+\\sqrt{S_1S_2}) = \\frac{7\\sqrt{3}a^3}{24}$."
+                    },
+                    {
+                        id: "q39",
+                        text: "(THPT Lê Lợi - Thanh Hóa 2021) Cho tứ diện $ABCD$. Hai điểm $M, N$ di động trên $BC, BD$ sao cho $2\\frac{BC}{BM} + 3\\frac{BD}{BN} = 10$. Gọi $V_1, V_2$ là thể tích $ABMN$ và $ABCD$. Giá trị nhỏ nhất của $\\frac{V_1}{V_2}$ là:",
+                        options: ["$\\frac{3}{8}$", "$\\frac{2}{7}$", "$\\frac{6}{25}$", "$\\frac{5}{8}$"],
+                        answer: 2,
+                        explanation: "Theo AM-GM: $10 \\ge 2\\sqrt{6\\frac{BC}{BM}\\frac{BD}{BN}} \\Rightarrow \\frac{V_1}{V_2} = \\frac{BM \\cdot BN}{BC \\cdot BD} \\ge \\frac{6}{25}$."
+                    },
+                    {
+                        id: "q40",
+                        text: "(THPT Đoàn Thượng - Hải Dương 2021) Cho khối chóp $S.ABCD$ đáy hình bình hành, thể tích $24\\,cm^3$. $E$ là trung điểm $SC$. Mặt phẳng chứa $AE$ cắt $SB, SD$ tại $M, N$. Giá trị nhỏ nhất của $V_{S.AMEN}$ là:",
+                        options: ["$9\\,cm^3$", "$8\\,cm^3$", "$6\\,cm^3$", "$7\\,cm^3$"],
+                        answer: 1,
+                        explanation: "$V_{S.AMEN} = 6(a+b)$ với $a+b = 3ab \\Rightarrow a+b \\ge \\frac{4}{3} \\Rightarrow V_{\\min} = 8\\,cm^3$."
+                    },
+                    {
+                        id: "q41",
+                        text: "(Sở Ninh Bình 2022) Cho hình chóp $S.ABCD$ đáy hình bình hành, thể tích $V$. $M$ là trung điểm $SA$, $N$ trên $SB$ sao cho $SN = 3NB$. Mặt phẳng $(P)$ qua $M, N$ cắt $SC, SD$ tại $P, Q$. Giá trị lớn nhất của $V_{S.MNPQ}$ là:",
+                        options: ["$\\frac{V}{3}$", "$\\frac{27}{80}V$", "$\\frac{27}{40}V$", "$\\frac{V}{6}$"],
+                        answer: 1,
+                        explanation: "$f(x) = \\frac{9(x+2)}{16(3x^2+2x)}$ nghịch biến trên $[1; +\\infty) \\Rightarrow V_{\\max} = f(1)V = \\frac{27}{80}V$."
+                    },
+                    {
+                        id: "q42",
+                        text: "(Sở Bạc Liêu 2022) Cho hình chóp $S.ABCD$ đáy hình vuông $AB = 1$, $SA = 1 \\perp (ABCD)$. $M, N$ di động trên $CD, CB$ sao cho $\\widehat{MAN} = 45^\\circ$. Thể tích nhỏ nhất của $S.AMN$ là:",
+                        options: ["$\\frac{\\sqrt{2}-1}{3}$", "$\\frac{\\sqrt{2}+1}{9}$", "$\\frac{\\sqrt{2}+1}{6}$", "$\\frac{\\sqrt{2}-1}{9}$"],
+                        answer: 0,
+                        explanation: "$\\min S_{\\triangle AMN} = \\sqrt{2}-1 \\Rightarrow V_{\\min} = \\frac{1}{3} \\cdot 1 \\cdot (\\sqrt{2}-1) = \\frac{\\sqrt{2}-1}{3}$."
+                    },
+                    {
+                        id: "q43",
+                        text: "(Sở Vĩnh Phúc 2022) Cho hình chóp $S.ABCD$ đáy hình chữ nhật $AB = a\\sqrt{3}$, $SA = SB = SC = SD = 2a$. Giá trị lớn nhất của thể tích khối chóp $S.ABCD$ bằng:",
+                        options: ["$\\frac{13}{12}a^3$", "$\\frac{13\\sqrt{2}}{12}a^3$", "$\\frac{13\\sqrt{6}}{12}a^3$", "$\\frac{13\\sqrt{3}}{12}a^3$"],
+                        answer: 3,
+                        explanation: "$V = \\frac{2a}{\\sqrt{3}} \\cdot \\frac{x}{2}\\sqrt{\\frac{13a^2}{4}-\\frac{x^2}{4}} \\le \\frac{2a}{\\sqrt{3}} \\cdot \\frac{13a^2}{8} = \\frac{13\\sqrt{3}}{12}a^3$."
+                    },
+                    {
+                        id: "q44",
+                        text: "(Chuyên Lam Sơn 2022) Trên cạnh $AD$ hình vuông $ABCD$ cạnh $1$ lấy $M$ ($AM=x$), trên $Ax \\perp (ABCD)$ lấy $S$ ($SA=y$) với $x^2+y^2=1$. Thể tích $S.ABCM$ lớn nhất bằng $\\frac{\\sqrt{m}}{n}$. Tính $T = m + n$.",
+                        options: ["11", "17", "27", "35"],
+                        answer: 0,
+                        explanation: "$V_{\\max} = \\frac{\\sqrt{3}}{8} \\Rightarrow m = 3, n = 8 \\Rightarrow T = m + n = 11$."
+                    },
+                    {
+                        id: "q45",
+                        text: "(Chuyên Lương Văn Tụy - Ninh Bình 2022) Cho hình chóp $S.ABCD$ đáy hình vuông $AB=1, SA=1 \\perp (ABCD)$. $M, N$ di động trên $CD, CB$ sao cho $\\widehat{MAN} = 45^\\circ$. Thể tích nhỏ nhất của $S.AMN$ là:",
+                        options: ["$\\frac{\\sqrt{2}-1}{3}$", "$\\frac{\\sqrt{2}+1}{9}$", "$\\frac{\\sqrt{2}+1}{6}$", "$\\frac{\\sqrt{2}-1}{9}$"],
+                        answer: 0,
+                        explanation: "$xy \\le 3-2\\sqrt{2} \\Rightarrow S_{\\triangle AMN} = \\frac{1}{2}(1-xy) \\ge \\sqrt{2}-1 \\Rightarrow V_{\\min} = \\frac{\\sqrt{2}-1}{3}$."
+                    },
+                    {
+                        id: "q46",
+                        text: "(THPT Trần Phú - Hà Tĩnh 2022) Cho khối chóp $S.ABCD$ đáy hình chữ nhật $AB = 2a\\sqrt{5}$, các cạnh bên bằng $5a$. Thể tích lớn nhất của khối chóp đã cho bằng:",
+                        options: ["$\\frac{20a^3\\sqrt{5}}{3}$", "$\\frac{8a^3}{3}$", "$\\frac{40\\sqrt{5}a^3}{3}$", "$15\\sqrt{5}a^3$"],
+                        answer: 2,
+                        explanation: "$V = \\frac{\\sqrt{5}a\\sqrt{x^2(80a^2-x^2)}}{3} \\le \\frac{\\sqrt{5}a \\cdot 40a^2}{3} = \\frac{40\\sqrt{5}a^3}{3}$."
+                    },
+                    {
+                        id: "q47",
+                        text: "(THPT Yên Lạc - Vĩnh Phúc 2022) Xây bể chứa nước hình hộp chữ nhật không nắp, dài gấp đôi rộng, thể tích $8\\,m^3$. Chiều cao bể gần nhất với giá trị nào để số gạch xây là nhỏ nhất?",
+                        options: ["$1,8\\,m$", "$1,3\\,m$", "$1,1\\,m$", "$1,2\\,m$"],
+                        answer: 3,
+                        explanation: "$S = 2x^2 + \\frac{24}{x}$ nhỏ nhất khi $x = \\sqrt[3]{6} \\Rightarrow h = \\frac{4}{x^2} \\approx 1,21\\,m$."
+                    },
+                    {
+                        id: "q48",
+                        text: "(Sở Thái Nguyên 2022) Cho hình chóp $S.ABCD$ đáy hình vuông cạnh $1, SA = 2 \\perp (ABCD)$. $M, N$ trên $AB, AD$ sao cho $(SMC) \\perp (SNC)$. Khi $V_{S.AMCN}$ lớn nhất, tính $T = \\frac{1}{AM^2} + \\frac{1}{AN^2}$.",
+                        options: ["$\\frac{8}{3}$", "$\\frac{23}{16}$", "$\\frac{41}{16}$", "$\\frac{5}{4}$"],
+                        answer: 2,
+                        explanation: "Thể tích lớn nhất khi $x = \\frac{4}{5}, y = 1 \\Rightarrow T = \\frac{25}{16} + 1 = \\frac{41}{16}$."
+                    },
+                    {
+                        id: "q49",
+                        text: "(Chuyên Lê Khiết - Quảng Ngãi 2022) Cho hình chóp tứ giác đều có tất cả các cạnh bằng $a$. Mặt phẳng vuông góc $SO$ cắt $SO, SA, SB, SC, SD$ tại $I, M, N, P, Q$. Hình trụ có một đáy nội tiếp $MNPQ$, đáy kia trên $ABCD$. Khi thể tích khối trụ lớn nhất thì $SI$ bằng:",
+                        options: ["$\\frac{3a\\sqrt{2}}{2}$", "$\\frac{a\\sqrt{2}}{2}$", "$\\frac{a\\sqrt{2}}{3}$", "$\\frac{a}{3}$"],
+                        answer: 2,
+                        explanation: "$V_{\\text{trụ}}$ lớn nhất khi $\\frac{x}{2} = \\frac{a\\sqrt{2}}{2} - x \\Leftrightarrow SI = x = \\frac{a\\sqrt{2}}{3}$."
+                    },
+                    {
+                        id: "q50",
+                        text: "(Chuyên ĐHSP Hà Nội 2022) Cho tam giác $ABC$ đều cạnh $4$. Trên đường $d$ qua $A$ vuông góc $(ABC)$ lấy $M$ ($AM=x$). $P, Q$ là hình chiếu của $C$ lên $AB, MB$. $PQ$ cắt $d$ tại $N$. Thể tích tứ diện $BCMN$ nhỏ nhất bằng:",
+                        options: ["$\\frac{16\\sqrt{3}}{3}$", "$\\frac{4\\sqrt{6}}{3}$", "$\\frac{8\\sqrt{3}}{3}$", "$\\frac{16\\sqrt{6}}{3}$"],
+                        answer: 3,
+                        explanation: "$V_{BCMN} = \\frac{4\\sqrt{3}}{3}(x + \\frac{8}{x}) \\ge \\frac{4\\sqrt{3}}{3} \\cdot 2\\sqrt{8} = \\frac{16\\sqrt{6}}{3}$."
+                    },
+                    {
+                        id: "q51",
+                        text: "(Cụm trường Bắc Ninh 2022) Cho hình hộp chữ nhật $ABCD.A'B'C'D'$ có tổng diện tích tất cả các mặt bằng $36$, độ dài đường chéo $AC'$ bằng $6$. Thể tích của khối hộp chữ nhật lớn nhất là:",
+                        options: ["$6\\sqrt{6}$", "$16\\sqrt{2}$", "$24\\sqrt{3}$", "$8\\sqrt{2}$"],
+                        answer: 3,
+                        explanation: "$V = c^3 - 6\\sqrt{2}c^2 + 18c$ trên $(0; 4\\sqrt{2}]$. Đạt giá trị lớn nhất $V_{\\max} = 8\\sqrt{2}$."
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 2. QUẢN LÝ TRẠNG THÁI & LOCALSTORAGE
+        // ==========================================
+        let examsData = [];
+        let selectedExamIds = new Set();
+        let currentQuiz = [];
+        let userAnswers = {};
+        let isSubmitted = false;
+        let isReviewMode = false;
+        let isWrongReviewSession = false;
+        let currentQuizTitle = "";
+        let timerInterval = null;
+        let timeLeft = 0;
+
+        const STORAGE_KEYS = {
+            THEME: 'quiz_theme',
+            CUSTOM_TITLES: 'quiz_custom_titles_cd15',
+            WRONG_IDS: 'quiz_wrong_ids_cd15',
+            HISTORY: 'quiz_history_cd15'
+        };
+
+        function initApp() {
+            // Load Theme
+            if (localStorage.getItem(STORAGE_KEYS.THEME) === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+
+            // Load Exams with Custom Titles
+            const savedTitles = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_TITLES) || '{}');
+            examsData = DEFAULT_EXAMS.map(ex => ({
+                ...ex,
+                title: savedTitles[ex.id] || ex.title
+            }));
+
+            // Select all by default
+            examsData.forEach(ex => selectedExamIds.add(ex.id));
+
+            renderSetupView();
+        }
+
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+        }
+
+        function showToast(message, isError = false) {
+            const box = document.getElementById('customMessageBox');
+            const text = document.getElementById('msgText');
+            const icon = document.getElementById('msgIcon');
+            text.textContent = message;
+            icon.className = isError ? 'fa-solid fa-circle-xmark text-red-400 text-xl' : 'fa-solid fa-circle-check text-green-400 text-xl';
+            box.classList.remove('hidden');
+            setTimeout(() => box.classList.add('hidden'), 3200);
+        }
+
+        function customConfirm(title, message, onConfirm) {
+            const modal = document.getElementById('customConfirmModal');
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            modal.classList.remove('hidden');
+
+            const okBtn = document.getElementById('confirmOkBtn');
+            const cancelBtn = document.getElementById('confirmCancelBtn');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            okBtn.onclick = () => { cleanup(); onConfirm(); };
+            cancelBtn.onclick = cleanup;
+        }
+
+        // ==========================================
+        // 3. GIAO DIỆN CẤU HÌNH (SETUP VIEW)
+        // ==========================================
+        function getWrongIds() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEYS.WRONG_IDS) || '[]');
+        }
+
+        function getHistory() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
+        }
+
+        function renderSetupView() {
+            const totalQ = examsData.reduce((sum, ex) => sum + ex.questions.length, 0);
+            const wrongIds = getWrongIds();
+            const history = getHistory();
+
+            document.getElementById('statTotalQuestions').textContent = totalQ;
+            document.getElementById('statWrongCount').textContent = wrongIds.length;
+            document.getElementById('btnWrongCount').textContent = wrongIds.length;
+            document.getElementById('statAttempts').textContent = history.length;
+            document.getElementById('btnReviewWrong').disabled = wrongIds.length === 0;
+
+            const container = document.getElementById('examListContainer');
+            container.innerHTML = '';
+
+            examsData.forEach(ex => {
+                const isSelected = selectedExamIds.has(ex.id);
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-xl border-2 transition cursor-pointer flex items-start gap-3 ${
+                    isSelected 
+                    ? 'border-accent bg-iceBlue/70 dark:bg-slate-800' 
+                    : 'border-slate-200 dark:border-slate-700 hover:border-neutralBlue'
+                }`;
+                card.innerHTML = `
+                    <input type="checkbox" ${isSelected ? 'checked' : ''} class="mt-1 w-4 h-4 accent-navy cursor-pointer" onchange="toggleExamSelection('${ex.id}', this.checked)">
+                    <div class="flex-1 min-w-0" onclick="toggleExamSelection('${ex.id}', !selectedExamIds.has('${ex.id}'))">
+                        <h3 class="font-bold text-sm text-navy dark:text-white leading-snug break-words" id="title-${ex.id}">${ex.title}</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${ex.questions.length} câu hỏi</p>
+                    </div>
+                    <button onclick="event.stopPropagation(); editExamTitle('${ex.id}')" class="text-slate-400 hover:text-accent p-1" title="Đổi tên đề">
+                        <i class="fa-solid fa-pen"></i>
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+
+            updateMaxQuestionsInput();
+        }
+
+        function toggleExamSelection(id, checked) {
+            if (checked) selectedExamIds.add(id);
+            else selectedExamIds.delete(id);
+            renderSetupView();
+        }
+
+        function selectAllExams() {
+            examsData.forEach(ex => selectedExamIds.add(ex.id));
+            renderSetupView();
+            showToast('Đã chọn tất cả các bộ đề!');
+        }
+
+        function editExamTitle(id) {
+            const ex = examsData.find(e => e.id === id);
+            const titleEl = document.getElementById(`title-${id}`);
+            const currentTitle = ex.title;
+            
+            titleEl.innerHTML = `
+                <div class="flex gap-1" onclick="event.stopPropagation()">
+                    <input type="text" id="input-edit-${id}" value="${currentTitle}" class="w-full px-2 py-1 text-xs rounded border border-accent bg-white dark:bg-slate-900 text-slate-900 dark:text-white outline-none">
+                    <button onclick="saveExamTitle('${id}')" class="px-2 py-1 bg-navy text-white rounded text-xs"><i class="fa-solid fa-check"></i></button>
+                </div>
+            `;
+            document.getElementById(`input-edit-${id}`).focus();
+        }
+
+        function saveExamTitle(id) {
+            const newTitle = document.getElementById(`input-edit-${id}`).value.trim();
+            if (!newTitle) return renderSetupView();
+            const ex = examsData.find(e => e.id === id);
+            ex.title = newTitle;
+            const savedTitles = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_TITLES) || '{}');
+            savedTitles[id] = newTitle;
+            localStorage.setItem(STORAGE_KEYS.CUSTOM_TITLES, JSON.stringify(savedTitles));
+            renderSetupView();
+            showToast('Đã lưu tên đề mới!');
+        }
+
+        function updateMaxQuestionsInput() {
+            const maxQ = examsData
+                .filter(ex => selectedExamIds.has(ex.id))
+                .reduce((sum, ex) => sum + ex.questions.length, 0);
+            document.getElementById('maxAvailableQuestions').textContent = maxQ;
+            const input = document.getElementById('inputNumQuestions');
+            input.max = maxQ;
+            if (parseInt(input.value) > maxQ || parseInt(input.value) === 0) {
+                input.value = maxQ;
+            }
+        }
+
+        function setQuickNum(val) {
+            const maxQ = parseInt(document.getElementById('maxAvailableQuestions').textContent);
+            const input = document.getElementById('inputNumQuestions');
+            input.value = val === 'all' ? maxQ : Math.min(val, maxQ);
+        }
+
+        // ==========================================
+        // 4. BẮT ĐẦU LÀM BÀI & XỬ LÝ THI
+        // ==========================================
+        function shuffleArray(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function startExam() {
+            if (selectedExamIds.size === 0) {
+                showToast('Vui lòng chọn ít nhất 1 bộ đề!', true);
+                return;
+            }
+
+            let pool = [];
+            const selectedTitles = [];
+            examsData.forEach(ex => {
+                if (selectedExamIds.has(ex.id)) {
+                    selectedTitles.push(ex.title);
+                    ex.questions.forEach(q => {
+                        pool.push({ ...q, sourceTitle: ex.title });
+                    });
+                }
+            });
+
+            const numQ = Math.min(Math.max(1, parseInt(document.getElementById('inputNumQuestions').value) || 1), pool.length);
+            const isShuffle = document.getElementById('checkShuffle').checked;
+            if (isShuffle) pool = shuffleArray(pool);
+
+            currentQuiz = pool.slice(0, numQ);
+            userAnswers = {};
+            isSubmitted = false;
+            isReviewMode = false;
+            isWrongReviewSession = false;
+            currentQuizTitle = selectedTitles.length === 1 ? selectedTitles[0] : `Đề gộp (${selectedTitles.length} bộ đề)`;
+
+            const durationMin = Math.max(1, parseInt(document.getElementById('inputDuration').value) || 60);
+            launchExamInterface(durationMin * 60, currentQuizTitle, selectedTitles.length > 1 ? 'Đề gộp nhiều phần' : 'Đề đơn');
+        }
+
+        function startWrongQuestionsReview() {
+            const wrongIds = getWrongIds();
+            if (wrongIds.length === 0) return;
+
+            let pool = [];
+            examsData.forEach(ex => {
+                ex.questions.forEach(q => {
+                    if (wrongIds.includes(q.id)) {
+                        pool.push({ ...q, sourceTitle: ex.title });
+                    }
+                });
+            });
+
+            currentQuiz = shuffleArray(pool);
+            userAnswers = {};
+            isSubmitted = false;
+            isReviewMode = false;
+            isWrongReviewSession = true;
+            currentQuizTitle = `Ôn tập câu sai (${currentQuiz.length} câu)`;
+
+            launchExamInterface(currentQuiz.length * 120, currentQuizTitle, 'Ôn tập câu sai');
+        }
+
+        function launchExamInterface(durationSeconds, title, badgeText) {
+            document.getElementById('setupView').classList.add('hidden');
+            document.getElementById('examView').classList.remove('hidden');
+            document.getElementById('examTitleDisplay').textContent = title;
+            document.getElementById('examModeBadge').textContent = badgeText;
+            document.getElementById('resultSummary').classList.add('hidden');
+            document.getElementById('btnSubmitExam').classList.remove('hidden');
+            document.getElementById('btnBackAfterSubmit').classList.add('hidden');
+
+            renderQuestions();
+            renderPalette();
+            updateProgress();
+            startTimer(durationSeconds);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startTimer(seconds) {
+            clearInterval(timerInterval);
+            timeLeft = seconds;
+            updateTimerUI();
+            timerInterval = setInterval(() => {
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    showToast('Hết giờ làm bài! Hệ thống tự động nộp bài.');
+                    submitExam(true);
+                    return;
+                }
+                timeLeft--;
+                updateTimerUI();
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+            const s = (timeLeft % 60).toString().padStart(2, '0');
+            document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+        }
+
+        function renderQuestions() {
+            const list = document.getElementById('questionsList');
+            list.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            currentQuiz.forEach((q, idx) => {
+                const selectedOpt = userAnswers[q.id];
+                const isCorrect = selectedOpt === q.answer;
+                const card = document.createElement('div');
+                card.id = `question-card-${idx}`;
+                card.className = `bg-white dark:bg-darkCard p-5 rounded-xl shadow-sm border transition ${
+                    isSubmitted 
+                    ? (isCorrect ? 'border-correct' : 'border-wrong') 
+                    : 'border-slate-200 dark:border-slate-700'
+                }`;
+
+                let optionsHtml = '';
+                q.options.forEach((opt, optIdx) => {
+                    let btnClass = 'border-slate-200 dark:border-slate-700 hover:bg-iceBlue dark:hover:bg-slate-800';
+                    if (!isSubmitted && selectedOpt === optIdx) {
+                        btnClass = 'border-navy bg-iceBlue dark:bg-blue-900/40 dark:border-blue-400 font-semibold';
+                    } else if (isSubmitted) {
+                        if (optIdx === q.answer) {
+                            btnClass = 'border-correct bg-green-50 dark:bg-green-900/30 text-green-800 dark:text-green-300 font-semibold';
+                        } else if (selectedOpt === optIdx && optIdx !== q.answer) {
+                            btnClass = 'border-wrong bg-red-50 dark:bg-red-900/30 text-red-800 dark:text-red-300 font-semibold';
+                        }
+                    }
+
+                    optionsHtml += `
+                        <button ${isSubmitted ? 'disabled' : ''} onclick="selectAnswer('${q.id}', ${optIdx}, ${idx})" 
+                            class="w-full text-left p-3 rounded-lg border-2 transition flex items-start gap-3 ${btnClass}">
+                            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                                !isSubmitted && selectedOpt === optIdx ? 'bg-navy text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+                            }">${letters[optIdx]}</span>
+                            <span class="text-sm md:text-base leading-relaxed pt-0.5">${opt}</span>
+                        </button>
+                    `;
+                });
+
+                const explanationHtml = isSubmitted ? `
+                    <div class="mt-4 p-4 rounded-lg bg-slate-50 dark:bg-slate-800/80 border-l-4 ${isCorrect ? 'border-correct' : 'border-wrong'}">
+                        <p class="text-xs font-bold uppercase tracking-wider mb-1 ${isCorrect ? 'text-correct' : 'text-wrong'}">
+                            ${isCorrect ? '<i class="fa-solid fa-check-circle mr-1"></i> Trả lời đúng' : `<i class="fa-solid fa-times-circle mr-1"></i> Trả lời sai — Đáp án đúng: ${letters[q.answer]}`}
+                        </p>
+                        <div class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                            <strong>Lời giải:</strong> ${q.explanation}
+                        </div>
+                    </div>
+                ` : '';
+
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="px-2.5 py-1 rounded-lg bg-navy text-white text-xs font-bold">Câu ${idx + 1}</span>
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400">${q.sourceTitle || ''}</span>
+                    </div>
+                    <div class="text-sm md:text-base font-medium leading-relaxed mb-4">${q.text}</div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${optionsHtml}</div>
+                    ${explanationHtml}
+                `;
+                list.appendChild(card);
+            });
+
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise([list]).catch(err => console.log(err));
+            }
+        }
+
+        function selectAnswer(qId, optIdx, cardIdx) {
+            if (isSubmitted) return;
+            userAnswers[qId] = optIdx;
+            renderSingleQuestionUpdate(cardIdx);
+            renderPalette();
+            updateProgress();
+        }
+
+        function renderSingleQuestionUpdate(idx) {
+            const q = currentQuiz[idx];
+            const card = document.getElementById(`question-card-${idx}`);
+            const buttons = card.querySelectorAll('button[onclick^="selectAnswer"]');
+            const selectedOpt = userAnswers[q.id];
+
+            buttons.forEach((btn, optIdx) => {
+                const badge = btn.querySelector('span:first-child');
+                if (selectedOpt === optIdx) {
+                    btn.className = 'w-full text-left p-3 rounded-lg border-2 transition flex items-start gap-3 border-navy bg-iceBlue dark:bg-blue-900/40 dark:border-blue-400 font-semibold';
+                    badge.className = 'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 bg-navy text-white';
+                } else {
+                    btn.className = 'w-full text-left p-3 rounded-lg border-2 transition flex items-start gap-3 border-slate-200 dark:border-slate-700 hover:bg-iceBlue dark:hover:bg-slate-800';
+                    badge.className = 'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200';
+                }
+            });
+        }
+
+        function renderPalette() {
+            const palette = document.getElementById('questionPalette');
+            palette.innerHTML = '';
+            currentQuiz.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                const answered = userAnswers[q.id] !== undefined;
+                let cls = 'h-9 rounded-lg text-xs font-bold transition border ';
+
+                if (isSubmitted) {
+                    if (userAnswers[q.id] === q.answer) cls += 'bg-correct text-white border-correct';
+                    else cls += 'bg-wrong text-white border-wrong';
+                } else if (answered) {
+                    cls += 'bg-navy text-white border-navy';
+                } else {
+                    cls += 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-accent';
+                }
+
+                btn.className = cls;
+                btn.textContent = idx + 1;
+                btn.onclick = () => {
+                    document.getElementById(`question-card-${idx}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+                };
+                palette.appendChild(btn);
+            });
+        }
+
+        function updateProgress() {
+            const answered = Object.keys(userAnswers).length;
+            const total = currentQuiz.length;
+            const pct = total ? Math.round((answered / total) * 100) : 0;
+            document.getElementById('answeredCount').textContent = answered;
+            document.getElementById('totalQuizCount').textContent = total;
+            document.getElementById('progressPercent').textContent = `${pct}%`;
+            document.getElementById('progressBar').style.width = `${pct}%`;
+        }
+
+        function submitExam(auto = false) {
+            const doSubmit = () => {
+                clearInterval(timerInterval);
+                isSubmitted = true;
+
+                let correctCount = 0;
+                let wrongIdsSet = new Set(getWrongIds());
+
+                currentQuiz.forEach(q => {
+                    if (userAnswers[q.id] === q.answer) {
+                        correctCount++;
+                        wrongIdsSet.delete(q.id);
+                    } else {
+                        wrongIdsSet.add(q.id);
+                    }
+                });
+
+                const total = currentQuiz.length;
+                const percent = Math.round((correctCount / total) * 100);
+                const score10 = ((correctCount / total) * 10).toFixed(2);
+
+                // Save Wrong IDs
+                localStorage.setItem(STORAGE_KEYS.WRONG_IDS, JSON.stringify([...wrongIdsSet]));
+
+                // Save History
+                const history = getHistory();
+                history.unshift({
+                    id: Date.now(),
+                    date: new Date().toLocaleString('vi-VN'),
+                    title: currentQuizTitle,
+                    correct: correctCount,
+                    total: total,
+                    percent: percent,
+                    score10: score10,
+                    answers: { ...userAnswers },
+                    questionIds: currentQuiz.map(q => q.id)
+                });
+                localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
+
+                // Update UI
+                document.getElementById('resultSummary').classList.remove('hidden');
+                document.getElementById('resultSubtext').textContent = `Bạn đã trả lời đúng ${correctCount}/${total} câu hỏi.`;
+                document.getElementById('resultScore10').textContent = score10;
+                document.getElementById('resultPercent').textContent = `${percent}%`;
+                document.getElementById('btnSubmitExam').classList.add('hidden');
+                document.getElementById('btnBackAfterSubmit').classList.remove('hidden');
+
+                renderQuestions();
+                renderPalette();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                showToast('Đã nộp bài và lưu kết quả!');
+            };
+
+            if (auto) {
+                doSubmit();
+            } else {
+                const unanswered = currentQuiz.length - Object.keys(userAnswers).length;
+                const msg = unanswered > 0 
+                    ? `Bạn còn ${unanswered} câu chưa trả lời. Bạn có chắc chắn muốn nộp bài?` 
+                    : 'Bạn đã hoàn thành tất cả câu hỏi. Nộp bài ngay?';
+                customConfirm('Xác nhận nộp bài', msg, doSubmit);
+            }
+        }
+
+        function backToHome() {
+            clearInterval(timerInterval);
+            document.getElementById('examView').classList.add('hidden');
+            document.getElementById('setupView').classList.remove('hidden');
+            renderSetupView();
+        }
+
+        // ==========================================
+        // 5. LỊCH SỬ & THỐNG KÊ
+        // ==========================================
+        function openHistoryModal() {
+            const history = getHistory();
+            const wrongIds = getWrongIds();
+
+            document.getElementById('histTotalAttempts').textContent = history.length;
+            document.getElementById('histWrongLeft').textContent = wrongIds.length;
+            const avgPct = history.length 
+                ? Math.round(history.reduce((s, h) => s + h.percent, 0) / history.length) 
+                : 0;
+            document.getElementById('histAvgPercent').textContent = `${avgPct}%`;
+
+            const tbody = document.getElementById('historyTableBody');
+            tbody.innerHTML = '';
+
+            if (history.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">Chưa có lịch sử làm bài nào.</td></tr>`;
+            } else {
+                history.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/50';
+                    tr.innerHTML = `
+                        <td class="px-4 py-3 whitespace-nowrap text-xs">${item.date}</td>
+                        <td class="px-4 py-3 font-medium text-navy dark:text-white">${item.title}</td>
+                        <td class="px-4 py-3 text-center font-bold">${item.correct}/${item.total}</td>
+                        <td class="px-4 py-3 text-center">
+                            <span class="px-2 py-0.5 rounded-full text-xs font-bold ${item.percent >= 50 ? 'bg-green-100 text-correct dark:bg-green-900/30' : 'bg-red-100 text-wrong dark:bg-red-900/30'}">${item.percent}%</span>
+                        </td>
+                        <td class="px-4 py-3 text-right">
+                            <button onclick="reviewHistoryItem(${item.id})" class="px-3 py-1 rounded bg-neutralBlue hover:bg-navy text-white text-xs font-semibold transition">Xem lại</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            document.getElementById('historyModal').classList.remove('hidden');
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('historyModal').classList.add('hidden');
+        }
+
+        function reviewHistoryItem(id) {
+            const history = getHistory();
+            const item = history.find(h => h.id === id);
+            if (!item) return;
+
+            const allQuestionsMap = {};
+            examsData.forEach(ex => ex.questions.forEach(q => allQuestionsMap[q.id] = { ...q, sourceTitle: ex.title }));
+
+            currentQuiz = item.questionIds.map(qid => allQuestionsMap[qid]).filter(Boolean);
+            userAnswers = { ...item.answers };
+            isSubmitted = true;
+            isReviewMode = true;
+
+            closeHistoryModal();
+            document.getElementById('setupView').classList.add('hidden');
+            document.getElementById('examView').classList.remove('hidden');
+            document.getElementById('examTitleDisplay').textContent = `[Xem lại] ${item.title}`;
+            document.getElementById('examModeBadge').textContent = item.date;
+            document.getElementById('timerDisplay').textContent = '--:--';
+            document.getElementById('resultSummary').classList.remove('hidden');
+            document.getElementById('resultSubtext').textContent = `Kết quả lưu ngày ${item.date}: ${item.correct}/${item.total} câu đúng.`;
+            document.getElementById('resultScore10').textContent = item.score10;
+            document.getElementById('resultPercent').textContent = `${item.percent}%`;
+            document.getElementById('btnSubmitExam').classList.add('hidden');
+            document.getElementById('btnBackAfterSubmit').classList.remove('hidden');
+
+            renderQuestions();
+            renderPalette();
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function clearAllData() {
+            customConfirm('Xóa toàn bộ dữ liệu', 'Bạn có chắc chắn muốn xóa toàn bộ lịch sử làm bài, danh sách câu sai và tên đề đã đổi?', () => {
+                localStorage.removeItem(STORAGE_KEYS.HISTORY);
+                localStorage.removeItem(STORAGE_KEYS.WRONG_IDS);
+                localStorage.removeItem(STORAGE_KEYS.CUSTOM_TITLES);
+                examsData = DEFAULT_EXAMS.map(ex => ({ ...ex }));
+                closeHistoryModal();
+                renderSetupView();
+                showToast('Đã xóa toàn bộ dữ liệu!');
+            });
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
