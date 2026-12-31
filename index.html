@@ -201,7 +201,15 @@
                         Tải file HTML bài kiểm tra mới lên nhánh <code class="px-1 bg-moc-mint rounded font-mono">main</code> (ví dụ <code class="px-1 bg-moc-mint rounded font-mono">toan-02.html</code>). GitHub Actions sẽ tự quét và cập nhật trực tiếp vào <code class="px-1 bg-moc-mint rounded font-mono">index.html</code> giữa hai mốc:
                     </p>
                     <pre class="mt-2 p-2.5 rounded-xl bg-moc-bg border border-[#D8E6DC] text-[11px] font-mono text-moc-forest overflow-x-auto">// AUTO_EXAMS_START
-const EXAMS = [ ... ];
+const EXAMS = [
+  {
+    "id": "EX_001",
+    "title": "Thi Th C C Tr Th T Ch Kh I A Di N (1)",
+    "subject": "Khác",
+    "url": "thi_th_c_c_tr_th_t_ch_kh_i_a_di_n (1).html",
+    "status": "Chưa làm"
+  }
+];
 // AUTO_EXAMS_END</pre>
                 </div>
                 <div>
