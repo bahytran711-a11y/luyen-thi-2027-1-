@@ -200,17 +200,17 @@
                     <p class="text-xs text-moc-forest/80">
                         Tải file HTML bài kiểm tra mới lên nhánh <code class="px-1 bg-moc-mint rounded font-mono">main</code> (ví dụ <code class="px-1 bg-moc-mint rounded font-mono">toan-02.html</code>). GitHub Actions sẽ tự quét và cập nhật trực tiếp vào <code class="px-1 bg-moc-mint rounded font-mono">index.html</code> giữa hai mốc:
                     </p>
-                    <pre class="mt-2 p-2.5 rounded-xl bg-moc-bg border border-[#D8E6DC] text-[11px] font-mono text-moc-forest overflow-x-auto">// AUTO_EXAMS_START
-const EXAMS = [
+                    <pre class="mt-2 p-2.5 rounded-xl bg-moc-bg border border-[#D8E6DC] text-[11px] font-mono text-moc-forest overflow-x-auto">// EXAMPLE_EXAMS_START
+const sampleExams = [
   {
     "id": "EX_001",
-    "title": "Thi Th C C Tr Th T Ch Kh I A Di N (1)",
-    "subject": "Khác",
-    "url": "thi_th_c_c_tr_th_t_ch_kh_i_a_di_n (1).html",
+    "title": "Toan 02",
+    "subject": "Toán",
+    "url": "toan-02.html",
     "status": "Chưa làm"
   }
 ];
-// AUTO_EXAMS_END</pre>
+// EXAMPLE_EXAMS_END</pre>
                 </div>
                 <div>
                     <h3 class="font-semibold text-moc-jade mb-1">2. Mở mượt trên iPhone (Safari)</h3>
@@ -229,56 +229,15 @@ const EXAMS = [
 
     <script>
         /**
-         * ====================================================================
-         * DANH SÁCH ĐỀ THI (TỰ ĐỘNG CẬP NHẬT BỞI GITHUB ACTIONS)
-         * --------------------------------------------------------------------
-         * Giữ nguyên hai dòng comment // AUTO_EXAMS_START và // AUTO_EXAMS_END
-         * để workflow tự động bơm mảng EXAMS khi có file .html mới đẩy lên.
-         * ====================================================================
+- ====================================================================
+- DANH SÁCH ĐỀ THI (TỰ ĐỘNG CẬP NHẬT BỞI GITHUB ACTIONS)
+- --------------------------------------------------------------------
+- Giữ nguyên hai dòng comment // AUTO_EXAMS_START và // AUTO_EXAMS_END
+- để workflow tự động bơm mảng EXAMS khi có file .html mới đẩy lên.
+- ====================================================================
          */
 // AUTO_EXAMS_START
-const EXAMS = [
-  {
-    "id": "EX_001",
-    "title": "Vact 01",
-    "subject": "Tổng hợp V-ACT",
-    "url": "vact-01.html",
-    "status": "Đang làm",
-    "note": "150 phút · 120 câu · Bám sát cấu trúc ĐHQG-HCM"
-  },
-  {
-    "id": "EX_002",
-    "title": "Toan 01",
-    "subject": "Toán",
-    "url": "toan-01.html",
-    "status": "Đã làm",
-    "note": "90 phút · Tập trung Hàm số & Tích phân"
-  },
-  {
-    "id": "EX_003",
-    "title": "Ly Dao Dong 01",
-    "subject": "Vật lý",
-    "url": "ly-dao-dong-01.html",
-    "status": "Chưa làm",
-    "note": "50 phút · 40 câu · Dao động cơ"
-  },
-  {
-    "id": "EX_004",
-    "title": "Anh Doc Hieu 01",
-    "subject": "Tiếng Anh",
-    "url": "anh-doc-hieu-01.html",
-    "status": "Chưa làm",
-    "note": "50 phút · Đọc hiểu & Paraphrase B2-C1"
-  },
-  {
-    "id": "EX_005",
-    "title": "Chuyen De Tu Duy 01",
-    "subject": "Khác",
-    "url": "chuyen-de-tu-duy-01.html",
-    "status": "Chưa làm",
-    "note": "Luyện tập bổ trợ"
-  }
-];
+const EXAMS = [];
 // AUTO_EXAMS_END
 
         // Danh sách các bộ lọc môn học (bao gồm Tất cả, các môn chính và Khác)
